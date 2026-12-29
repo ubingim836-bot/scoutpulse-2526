@@ -285,6 +285,10 @@
       goals_prevented: '방어기대득점', clean_sheets: '클린시트', high_claims: '공중볼 처리', runs_out_succ: '스위핑'
     };
 
+    const RATE_STAT_KEYS = new Set(['goal_conv_pct', 'pass_acc_pct', 'dribble_succ_pct', 'ground_duels_pct', 'aerial_won_pct', 'save_pct']);
+    const DECIMAL_TOTAL_KEYS = new Set(['npxG', 'xA', 'goals_prevented']);
+    const ALWAYS_TOTAL_KEYS = new Set(['yellow_cards', 'red_cards']);
+
     const OUTFIELD_SECTIONS = [
       { title: '공격 · 슈팅', icon: '🎯', items: [
         { key: 'goals', label: '득점', unit: '', hasPct: true }, { key: 'npxG', label: '기대득점 (npxG)', unit: '', hasPct: true },
@@ -308,8 +312,8 @@
         { key: 'tackles', label: '태클', unit: '', hasPct: true }, { key: 'interceptions', label: '인터셉트', unit: '', hasPct: true },
         { key: 'tkl_int', label: '태클 + 인터셉트', unit: '', hasPct: true }, { key: 'clearances', label: '걷어내기', unit: '', hasPct: true },
         { key: 'recoveries', label: '볼 리커버리', unit: '', hasPct: true }, { key: 'blocked_shots', label: '슈팅 블록', unit: '', hasPct: true },
-        { key: 'fouls', label: '파울', unit: '', hasPct: false }, { key: 'yellow_cards', label: '경고 (누적)', unit: '장', hasPct: false },
-        { key: 'red_cards', label: '퇴장 (누적)', unit: '장', hasPct: false },
+        { key: 'fouls', label: '파울', unit: '', hasPct: false }, { key: 'yellow_cards', label: '경고', unit: '장', hasPct: false },
+        { key: 'red_cards', label: '퇴장', unit: '장', hasPct: false },
       ]}
     ];
 
@@ -352,7 +356,7 @@
     let comparePickerQuery = '';
     let detailPlayer = null;
     let detailSubTab = 'overview';
-    let statMode = 'p90';
+    let statMode = 'total'; // 기본값: 시즌 합계
     let detailChart = null;
     let compareChart = null;
     let toastTimer = null;
@@ -366,6 +370,46 @@
       box.classList.remove('hidden'); box.classList.add('flex');
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => { box.classList.add('hidden'); box.classList.remove('flex'); }, 1900);
+    }
+
+    // =========================================================================
+    // 스탯 포맷터 & 합계/90분당 알약 토글 UI
+    // =========================================================================
+    function getTotalStat(p, key) {
+      if (p.stats_total && p.stats_total[key] !== undefined) return Number(p.stats_total[key]);
+      if (!p.stats_p90 || p.stats_p90[key] === undefined) return 0;
+      if (RATE_STAT_KEYS.has(key) || ALWAYS_TOTAL_KEYS.has(key)) return Number(p.stats_p90[key]);
+      const est = (Number(p.stats_p90[key]) * Number(p.minutes || 0)) / 90;
+      return DECIMAL_TOTAL_KEYS.has(key) ? Number(est.toFixed(2)) : Math.round(est);
+    }
+
+    function getStatNumeric(p, key, mode = statMode) {
+      if (mode === 'total' || ALWAYS_TOTAL_KEYS.has(key) || RATE_STAT_KEYS.has(key)) {
+        return getTotalStat(p, key);
+      }
+      if (!p.stats_p90 || p.stats_p90[key] === undefined) return null;
+      return Number(p.stats_p90[key]);
+    }
+
+    function formatStatDisplay(p, key, mode = statMode) {
+      const num = getStatNumeric(p, key, mode);
+      if (num === null || num === undefined || Number.isNaN(num)) return null;
+      if (RATE_STAT_KEYS.has(key)) return num.toFixed(1);
+      if (mode === 'total' || ALWAYS_TOTAL_KEYS.has(key)) {
+        return DECIMAL_TOTAL_KEYS.has(key) ? num.toFixed(2) : Math.round(num).toLocaleString();
+      }
+      return num.toFixed(2);
+    }
+
+    function statTogglePillsHtml(prefix) {
+      const actCls = 'bg-white text-slate-950 shadow-sm';
+      const inactCls = 'bg-transparent border border-slate-600/80 text-slate-300 hover:border-slate-400';
+      return `
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="${prefix}TotBtn" class="px-3.5 py-1.5 rounded-full text-xs font-extrabold transition ${statMode === 'total' ? actCls : inactCls}">합계</button>
+          <button id="${prefix}P90Btn" class="px-3.5 py-1.5 rounded-full text-xs font-extrabold transition ${statMode === 'p90' ? actCls : inactCls}">90분당</button>
+        </div>
+      `;
     }
 
     // =========================================================================
@@ -425,14 +469,11 @@
       const mb = evalMoneyball(p);
       if (hasMarketValue) {
         if (!mb.actualM || mb.actualM <= 0) return false;
-        // 트랙 A: 유망주 원석 (만 23세 이하)
         if (p.age <= 23) {
           return (p.overall_percentile >= 75 || (p.sofascore_rating || 0) >= 7.0) && mb.actualM <= 25 && mb.ratio >= 1.15;
         }
-        // 트랙 B: 20대 중반 저평가 머니볼 (만 24~26세)
         return p.overall_percentile >= 80 && mb.actualM <= 18 && mb.ratio >= 1.65;
       }
-      // 예상가치 파일 적용 전 임시 폴백 (빅클럽·노장 제외 + U-23 고효율)
       return p.age <= 23 && p.overall_percentile >= 80;
     }
 
@@ -584,13 +625,7 @@
     function ratingBadge(r) { const v = Number(r || 0); return v >= 7.5 ? 'bg-sky-500 text-slate-950' : v >= 7.0 ? 'bg-emerald-500 text-slate-950' : v >= 6.5 ? 'bg-amber-400 text-slate-950' : 'bg-orange-500 text-white'; }
     function pctBarCls(p) { return p >= 80 ? 'bg-emerald-500' : p >= 60 ? 'bg-sky-400' : p >= 40 ? 'bg-amber-400' : 'bg-rose-400'; }
     function pctTextCls(p) { return p >= 80 ? 'text-emerald-400' : p >= 60 ? 'text-sky-400' : p >= 40 ? 'text-amber-300' : 'text-rose-400'; }
-    function getTotalStat(p, key) {
-      if (p.stats_total && p.stats_total[key] !== undefined) return p.stats_total[key];
-      if (!p.stats_p90 || p.stats_p90[key] === undefined) return 0;
-      if (key.endsWith('_pct') || key.endsWith('_cards')) return p.stats_p90[key];
-      const est = (Number(p.stats_p90[key]) * Number(p.minutes || 0)) / 90;
-      return ['npxG', 'xA', 'goals_prevented'].includes(key) ? Number(est.toFixed(2)) : Math.round(est);
-    }
+
     function expandSearchQuery(raw) {
       const q = raw.trim().toLowerCase(); if (!q) return [];
       const terms = [q];
@@ -786,12 +821,12 @@
 
       const metrics = [
         { id: 'rating', label: '평점', fn: p => p.sofascore_rating || 0, minMin: baseMin, fmt: v => v.toFixed(2), sub: '시즌 평점' },
-        { id: 'goals', label: '득점', fn: p => getTotalStat(p, 'goals'), minMin: 90, fmt: v => `${v}골`, sub: '시즌 득점' },
-        { id: 'assists', label: '도움', fn: p => getTotalStat(p, 'assists'), minMin: 90, fmt: v => `${v}도움`, sub: '시즌 도움' },
-        { id: 'xg', label: 'xG', fn: p => getTotalStat(p, 'npxG'), minMin: 90, fmt: v => Number(v).toFixed(2), sub: '시즌 npxG' },
+        { id: 'goals', label: '득점', fn: p => getTotalStat(p, 'goals'), minMin: 90, fmt: v => `${v}골`, sub: '시즌 합계' },
+        { id: 'assists', label: '도움', fn: p => getTotalStat(p, 'assists'), minMin: 90, fmt: v => `${v}도움`, sub: '시즌 합계' },
+        { id: 'xg', label: 'npxG', fn: p => getTotalStat(p, 'npxG'), minMin: 90, fmt: v => Number(v).toFixed(2), sub: '시즌 합계' },
         ...(hasMarketValue ? [{ id: 'mv', label: '몸값', fn: p => p.market_value_eur || 0, minMin: 0, fmt: v => formatEur(v), sub: 'TM 예상가치' }] : []),
-        { id: 'dribbles', label: '드리블/90', fn: p => p.stats_p90?.dribbles_won || 0, minMin: baseMin, fmt: v => Number(v).toFixed(2), sub: '90분당' },
-        { id: 'def', label: '수비/90', fn: p => p.stats_p90?.tkl_int || 0, minMin: baseMin, fmt: v => Number(v).toFixed(2), sub: '태클+인터셉트' },
+        { id: 'dribbles', label: '드리블', fn: p => getTotalStat(p, 'dribbles_won'), minMin: 90, fmt: v => `${v}회`, sub: '시즌 합계' },
+        { id: 'def', label: '태클+인터셉트', fn: p => getTotalStat(p, 'tkl_int'), minMin: 90, fmt: v => `${v}회`, sub: '시즌 합계' },
         { id: 'gk', label: 'GK 선방률', fn: p => p.position_group === 'GK' ? (p.stats_p90?.save_pct || 0) : -1, minMin: baseMin, fmt: v => `${Number(v).toFixed(1)}%`, sub: '선방률' },
       ];
       const curM = metrics.find(m => m.id === homeMetric) || metrics[0];
@@ -821,7 +856,7 @@
         <div class="space-y-2.5">
           <div class="flex items-center justify-between px-0.5">
             <h2 class="text-base font-extrabold text-white">🔥 ${currentSeason === '2627' ? '26/27' : '25/26'} 리더보드 TOP 5</h2>
-            <span class="text-[11px] text-slate-400">${curM.minMin > 90 ? `${curM.minMin}분 이상` : '전체 기준'}</span>
+            <span class="text-[11px] text-slate-400">${curM.minMin > 90 ? `${curM.minMin}분 이상` : '시즌 합계 기준'}</span>
           </div>
           <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
             ${metrics.map(m => `<button class="home-m-chip shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold transition ${homeMetric === m.id ? 'bg-sky-500 text-slate-950' : 'bg-slate-900 border border-slate-800 text-slate-300'}" data-m="${m.id}">${m.label}</button>`).join('')}
@@ -1193,6 +1228,8 @@
       `;
       document.getElementById('subCmpBtn').addEventListener('click', () => { scoutSubTab = 'compare'; renderScoutTab(); });
       document.getElementById('subStarBtn').addEventListener('click', () => { scoutSubTab = 'stars'; renderScoutTab(); });
+      document.getElementById('cmpTotBtn')?.addEventListener('click', () => { statMode = 'total'; renderScoutTab(); });
+      document.getElementById('cmpP90Btn')?.addEventListener('click', () => { statMode = 'p90'; renderScoutTab(); });
       el.querySelectorAll('.rm-cmp').forEach(b => b.addEventListener('click', () => { toggleCompare(b.dataset.id); renderScoutTab(); }));
       const qInp = document.getElementById('cmpQuickSearch');
       if (qInp) {
@@ -1216,27 +1253,61 @@
     function buildComparisonView(a, b) {
       const keysA = Object.keys(a.radar || {}), keysB = Object.keys(b.radar || {});
       const sameRadar = keysA.length === keysB.length && keysA.every((k, i) => k === keysB[i]);
+      const bothGK = a.position_group === 'GK' && b.position_group === 'GK';
+
+      const makeStatRow = (label, key, unit = '') => {
+        const na = getStatNumeric(a, key, statMode) ?? 0;
+        const nb = getStatNumeric(b, key, statMode) ?? 0;
+        const da = (formatStatDisplay(a, key, statMode) ?? '0') + unit;
+        const db = (formatStatDisplay(b, key, statMode) ?? '0') + unit;
+        return [label, na, nb, da, db];
+      };
+
       const rows = [
-        ...(hasMarketValue ? [['TM 예상가치 (€M)', a.market_value_eur ? Number((a.market_value_eur / 1e6).toFixed(1)) : 0, b.market_value_eur ? Number((b.market_value_eur / 1e6).toFixed(1)) : 0, 'M']] : []),
-        ['종합 백분위', a.overall_percentile, b.overall_percentile, ''],
-        ['시즌 평점', a.sofascore_rating || 0, b.sofascore_rating || 0, ''],
-        ['출전 시간', a.minutes || 0, b.minutes || 0, '분'],
-        ['시즌 득점', getTotalStat(a, 'goals'), getTotalStat(b, 'goals'), ''],
-        ['시즌 도움', getTotalStat(a, 'assists'), getTotalStat(b, 'assists'), ''],
-        ['90분당 npxG', a.stats_p90?.npxG ?? 0, b.stats_p90?.npxG ?? 0, ''],
-        ['90분당 xA', a.stats_p90?.xA ?? 0, b.stats_p90?.xA ?? 0, ''],
-        ['90분당 키패스', a.stats_p90?.key_passes ?? 0, b.stats_p90?.key_passes ?? 0, ''],
-        ['패스 성공률', a.stats_p90?.pass_acc_pct ?? 0, b.stats_p90?.pass_acc_pct ?? 0, '%'],
-        ['90분당 드리블', a.stats_p90?.dribbles_won ?? 0, b.stats_p90?.dribbles_won ?? 0, ''],
-        ['90분당 태클+인터셉트', a.stats_p90?.tkl_int ?? 0, b.stats_p90?.tkl_int ?? 0, ''],
-        ['공중볼 승률', a.stats_p90?.aerial_won_pct ?? 0, b.stats_p90?.aerial_won_pct ?? 0, '%'],
+        ...(hasMarketValue ? [[
+          'TM 예상가치',
+          a.market_value_eur || 0,
+          b.market_value_eur || 0,
+          formatEur(a.market_value_eur) || '-',
+          formatEur(b.market_value_eur) || '-'
+        ]] : []),
+        ['종합 백분위', a.overall_percentile, b.overall_percentile, a.overall_percentile.toFixed(1), b.overall_percentile.toFixed(1)],
+        ['시즌 평점', a.sofascore_rating || 0, b.sofascore_rating || 0, (a.sofascore_rating || 0).toFixed(2), (b.sofascore_rating || 0).toFixed(2)],
+        ['출전 시간', a.minutes || 0, b.minutes || 0, `${(a.minutes || 0).toLocaleString()}분`, `${(b.minutes || 0).toLocaleString()}분`],
+        ...(bothGK ? [
+          makeStatRow('선방', 'saves'),
+          makeStatRow('선방률', 'save_pct', '%'),
+          makeStatRow('방어기대 (GP)', 'goals_prevented'),
+          makeStatRow('클린시트', 'clean_sheets'),
+          makeStatRow('공중볼 처리', 'high_claims'),
+          makeStatRow('패스 성공률', 'pass_acc_pct', '%'),
+        ] : [
+          makeStatRow('득점', 'goals'),
+          makeStatRow('도움', 'assists'),
+          makeStatRow('기대득점 (npxG)', 'npxG'),
+          makeStatRow('기대도움 (xA)', 'xA'),
+          makeStatRow('키패스', 'key_passes'),
+          makeStatRow('패스 성공', 'accurate_passes'),
+          makeStatRow('패스 성공률', 'pass_acc_pct', '%'),
+          makeStatRow('드리블 성공', 'dribbles_won'),
+          makeStatRow('태클+인터셉트', 'tkl_int'),
+          makeStatRow('공중볼 승률', 'aerial_won_pct', '%'),
+        ]),
       ];
+
       return `
         <div class="surface rounded-2xl p-4">${sameRadar ? '<div class="max-w-[300px] mx-auto"><canvas id="compareRadarCanvas" height="250"></canvas></div>' : '<div class="py-6 text-center text-xs text-slate-400">필드 플레이어와 골키퍼는 아래 지표 막대로 비교합니다.</div>'}</div>
         <div class="surface rounded-2xl p-4 space-y-3">
-          ${rows.map(([label, va, vb, unit]) => {
-            const na = Math.max(0, Number(va) || 0), nb = Math.max(0, Number(vb) || 0), maxV = Math.max(na, nb, 0.001);
-            return `<div><div class="flex items-center justify-between text-xs mb-1"><span class="font-extrabold ${na > nb ? 'text-emerald-400' : 'text-slate-300'}">${va}${unit}</span><span class="text-[11px] text-slate-400">${label}</span><span class="font-extrabold ${nb > na ? 'text-rose-400' : 'text-slate-300'}">${vb}${unit}</span></div><div class="grid grid-cols-2 gap-1.5"><div class="h-1.5 rounded-full bg-slate-800 overflow-hidden flex justify-end"><div class="h-full rounded-full ${na >= nb ? 'bg-emerald-500' : 'bg-emerald-500/40'}" style="width:${Math.round((na/maxV)*100)}%"></div></div><div class="h-1.5 rounded-full bg-slate-800 overflow-hidden"><div class="h-full rounded-full ${nb >= na ? 'bg-rose-500' : 'bg-rose-500/40'}" style="width:${Math.round((nb/maxV)*100)}%"></div></div></div></div>`;
+          <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-800">
+            <div class="min-w-0">
+              <div class="text-sm font-extrabold text-white">시즌 성적 비교</div>
+              <div class="text-[11px] text-slate-400 mt-0.5 truncate">${statMode === 'total' ? '시즌 합계 기준' : '90분당 평균 기준'}</div>
+            </div>
+            ${statTogglePillsHtml('cmp')}
+          </div>
+          ${rows.map(([label, rawA, rawB, dispA, dispB]) => {
+            const na = Math.max(0, Number(rawA) || 0), nb = Math.max(0, Number(rawB) || 0), maxV = Math.max(na, nb, 0.001);
+            return `<div><div class="flex items-center justify-between text-xs mb-1"><span class="font-extrabold ${na > nb ? 'text-emerald-400' : 'text-slate-300'}">${dispA}</span><span class="text-[11px] text-slate-400">${label}</span><span class="font-extrabold ${nb > na ? 'text-rose-400' : 'text-slate-300'}">${dispB}</span></div><div class="grid grid-cols-2 gap-1.5"><div class="h-1.5 rounded-full bg-slate-800 overflow-hidden flex justify-end"><div class="h-full rounded-full ${na >= nb ? 'bg-emerald-500' : 'bg-emerald-500/40'}" style="width:${Math.round((na/maxV)*100)}%"></div></div><div class="h-1.5 rounded-full bg-slate-800 overflow-hidden"><div class="h-full rounded-full ${nb >= na ? 'bg-rose-500' : 'bg-rose-500/40'}" style="width:${Math.round((nb/maxV)*100)}%"></div></div></div></div>`;
           }).join('')}
         </div>
       `;
@@ -1314,11 +1385,44 @@
       let tabContentHtml = '';
       if (detailSubTab === 'overview') {
         const summaryCards = p.position_group === 'GK'
-          ? [['출전', `${p.appearances || 0}경기`], ['시간', `${(p.minutes || 0).toLocaleString()}분`], ['선방', `${getTotalStat(p, 'saves')}`], ['선방률', `${p.stats_p90?.save_pct ?? 0}%`], ['클린시트', `${getTotalStat(p, 'clean_sheets')}`], ['GP', `${getTotalStat(p, 'goals_prevented')}`]]
-          : [['출전', `${p.appearances || 0}경기`], ['시간', `${(p.minutes || 0).toLocaleString()}분`], ['득점', `${getTotalStat(p, 'goals')}`], ['도움', `${getTotalStat(p, 'assists')}`], ['npxG', `${getTotalStat(p, 'npxG')}`], ['xA', `${getTotalStat(p, 'xA')}`]];
+          ? [
+              ['선방', formatStatDisplay(p, 'saves') ?? '0'],
+              ['선방률', `${formatStatDisplay(p, 'save_pct') ?? '0.0'}%`],
+              ['클린시트', formatStatDisplay(p, 'clean_sheets') ?? '0'],
+              ['실점', formatStatDisplay(p, 'goals_conceded') ?? '0'],
+              ['방어기대(GP)', formatStatDisplay(p, 'goals_prevented') ?? '0.00'],
+              ['공중볼 처리', formatStatDisplay(p, 'high_claims') ?? '0'],
+            ]
+          : [
+              ['득점', formatStatDisplay(p, 'goals') ?? '0'],
+              ['도움', formatStatDisplay(p, 'assists') ?? '0'],
+              ['npxG', formatStatDisplay(p, 'npxG') ?? '0.00'],
+              ['xA', formatStatDisplay(p, 'xA') ?? '0.00'],
+              ['키패스', formatStatDisplay(p, 'key_passes') ?? '0'],
+              ['드리블 성공', formatStatDisplay(p, 'dribbles_won') ?? '0'],
+            ];
+
         tabContentHtml = `
           ${renderPositionPitchCard(p)}
-          <div class="grid grid-cols-3 gap-2">${summaryCards.map(([l, v]) => `<div class="surface rounded-xl p-2.5 text-center"><div class="text-[10px] text-slate-400">${l}</div><div class="text-base font-black text-white mt-0.5">${v}</div></div>`).join('')}</div>
+
+          <div class="surface rounded-2xl p-3.5 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <div class="text-sm font-extrabold text-white">시즌 성적</div>
+                <div class="text-xs text-slate-400 mt-0.5">출전 시간: ${(p.minutes || 0).toLocaleString()}분 · ${p.appearances || 0}경기</div>
+              </div>
+              ${statTogglePillsHtml('ov')}
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              ${summaryCards.map(([l, v]) => `
+                <div class="rounded-xl bg-slate-900/90 border border-slate-800/80 p-2.5 text-center">
+                  <div class="text-[10px] text-slate-400">${l}</div>
+                  <div class="text-base font-black text-white mt-0.5">${v}</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
           ${(strengths.length || weaknesses.length) ? `<div class="surface rounded-2xl p-3.5 space-y-2.5">${strengths.length ? `<div><div class="text-[11px] font-bold text-emerald-400 mb-1.5">✅ 핵심 강점</div><div class="flex flex-wrap gap-1.5">${strengths.map(s => `<span class="px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-semibold">${s.label} (${s.pct})</span>`).join('')}</div></div>` : ''}${weaknesses.length ? `<div><div class="text-[11px] font-bold text-orange-400 mb-1.5">⚠️ 보완 포인트</div><div class="flex flex-wrap gap-1.5">${weaknesses.map(w => `<span class="px-2.5 py-1 rounded-full bg-orange-500/15 border border-orange-500/30 text-orange-300 text-xs font-semibold">${w.label} (${w.pct})</span>`).join('')}</div></div>` : ''}</div>` : ''}
           <div class="surface rounded-2xl p-4"><div class="flex items-center justify-between mb-2"><h3 class="text-xs font-bold text-slate-200">포지션 역량 레이더</h3><span class="text-[10px] text-slate-400">점선 = 포지션 평균(50)</span></div><div class="max-w-[300px] mx-auto"><canvas id="detailRadarCanvas" height="250"></canvas></div></div>
         `;
@@ -1326,20 +1430,24 @@
         const sections = p.position_group === 'GK' ? GK_SECTIONS : OUTFIELD_SECTIONS;
         const pcts = p.stats_pct || {};
         tabContentHtml = `
-          <div class="flex items-center justify-between">
-            <span class="text-xs text-slate-400">포지션 대비 90분당 백분위</span>
-            <div class="inline-flex rounded-xl bg-[#111827] p-1 border border-slate-800 text-xs font-bold">
-              <button id="dtP90Btn" class="px-3 py-1.5 rounded-lg ${statMode === 'p90' ? 'bg-emerald-500 text-slate-950' : 'text-slate-400'}">90분당</button>
-              <button id="dtTotBtn" class="px-3 py-1.5 rounded-lg ${statMode === 'total' ? 'bg-emerald-500 text-slate-950' : 'text-slate-400'}">시즌 누적</button>
+          <div class="surface rounded-2xl p-3.5 flex items-center justify-between gap-2">
+            <div>
+              <div class="text-sm font-extrabold text-white">시즌 성적</div>
+              <div class="text-xs text-slate-400 mt-0.5">출전 시간: ${(p.minutes || 0).toLocaleString()}분 · ${p.appearances || 0}경기</div>
             </div>
+            ${statTogglePillsHtml('dt')}
+          </div>
+          <div class="text-[11px] text-slate-500 px-1 flex items-center justify-between">
+            <span>현재 표시: <strong class="text-slate-200">${statMode === 'total' ? '시즌 합계' : '90분당 평균'}</strong></span>
+            <span>백분위 막대는 90분당 효율 기준</span>
           </div>
           <div class="space-y-3">
             ${sections.map(sec => `<div class="surface rounded-2xl p-4"><div class="text-sm font-bold text-white mb-2">${sec.icon} ${sec.title}</div>${sec.items.map(item => {
-              const rawVal = statMode === 'total' ? getTotalStat(p, item.key) : p.stats_p90?.[item.key];
-              if (rawVal === undefined) return '';
+              const dispVal = formatStatDisplay(p, item.key, statMode);
+              if (dispVal === null) return '';
               const pct = (item.hasPct && pcts[item.key] !== undefined) ? Math.round(pcts[item.key]) : null;
               const topPct = pct !== null ? Math.max(1, 100 - pct) : null;
-              return `<div class="py-2 border-b border-slate-800/70 last:border-0"><div class="flex items-center justify-between text-xs mb-1"><span class="text-slate-300">${item.label}</span><div class="flex items-center gap-2"><span class="font-bold text-white text-sm">${rawVal}${item.unit}</span>${pct !== null ? `<span class="text-[11px] font-bold w-12 text-right ${pctTextCls(pct)}">상위 ${topPct}%</span>` : '<span class="w-12"></span>'}</div></div>${pct !== null ? `<div class="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden"><div class="h-full rounded-full ${pctBarCls(pct)}" style="width:${Math.max(3, pct)}%"></div></div>` : ''}</div>`;
+              return `<div class="py-2 border-b border-slate-800/70 last:border-0"><div class="flex items-center justify-between text-xs mb-1"><span class="text-slate-300">${item.label}</span><div class="flex items-center gap-2"><span class="font-bold text-white text-sm">${dispVal}${item.unit}</span>${pct !== null ? `<span class="text-[11px] font-bold w-12 text-right ${pctTextCls(pct)}">상위 ${topPct}%</span>` : '<span class="w-12"></span>'}</div></div>${pct !== null ? `<div class="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden"><div class="h-full rounded-full ${pctBarCls(pct)}" style="width:${Math.max(3, pct)}%"></div></div>` : ''}</div>`;
             }).join('')}</div>`).join('')}
           </div>
         `;
@@ -1391,8 +1499,10 @@
         </div>
       `;
       body.querySelectorAll('.dt-tab').forEach(b => b.addEventListener('click', () => { detailSubTab = b.dataset.dt; renderDetailSheet(); }));
-      document.getElementById('dtP90Btn')?.addEventListener('click', () => { statMode = 'p90'; renderDetailSheet(); });
+      document.getElementById('ovTotBtn')?.addEventListener('click', () => { statMode = 'total'; renderDetailSheet(); });
+      document.getElementById('ovP90Btn')?.addEventListener('click', () => { statMode = 'p90'; renderDetailSheet(); });
       document.getElementById('dtTotBtn')?.addEventListener('click', () => { statMode = 'total'; renderDetailSheet(); });
+      document.getElementById('dtP90Btn')?.addEventListener('click', () => { statMode = 'p90'; renderDetailSheet(); });
       if (detailSubTab === 'similar') bindCardEvents(body);
 
       if (detailSubTab === 'overview') {
