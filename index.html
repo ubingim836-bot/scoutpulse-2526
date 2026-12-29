@@ -356,7 +356,7 @@
     let comparePickerQuery = '';
     let detailPlayer = null;
     let detailSubTab = 'overview';
-    let statMode = 'total'; // 기본값: 시즌 합계
+    let statMode = 'total';
     let detailChart = null;
     let compareChart = null;
     let toastTimer = null;
@@ -372,9 +372,6 @@
       toastTimer = setTimeout(() => { box.classList.add('hidden'); box.classList.remove('flex'); }, 1900);
     }
 
-    // =========================================================================
-    // 스탯 포맷터 & 합계/90분당 알약 토글 UI
-    // =========================================================================
     function getTotalStat(p, key) {
       if (p.stats_total && p.stats_total[key] !== undefined) return Number(p.stats_total[key]);
       if (!p.stats_p90 || p.stats_p90[key] === undefined) return 0;
@@ -412,9 +409,6 @@
       `;
     }
 
-    // =========================================================================
-    // 예상가치 포맷 · 빅클럽 판별 · 숨은 보석(머니볼 저평가) 엔진
-    // =========================================================================
     function formatEur(eur) {
       const v = Number(eur || 0);
       if (v <= 0) return '';
@@ -907,7 +901,6 @@
         if (filters.preset === 'BPD' && !(p.position_group === 'CB' && p.primary_archetype.includes('볼 플레잉'))) return false;
         if (filters.preset === 'IRON' && !((p.minutes_ratio || 0) >= 80 && (p.sofascore_rating || 0) >= 7.0)) return false;
         if (filters.preset === 'U23' && !(p.age != null && p.age <= 23)) return false;
-        if (filters.preset === 'LEFT' && !(['left', 'both'].includes(String(p.foot || '').toLowerCase()))) return false;
         if (!matchesQuery(p, terms)) return false;
         return true;
       });
@@ -940,11 +933,20 @@
 
     function renderExploreTab() {
       const el = document.getElementById('tab-explore');
+      const isCB = filters.pos === 'CB' || filters.exactPos === 'CB';
+      const isGK = filters.pos === 'GK' || filters.exactPos === 'GK';
       const presets = [
-        { id: 'ALL', label: '전체' }, { id: 'GEM', label: '💎 숨은보석' }, { id: 'WC', label: '👑 월클' },
-        { id: 'CRACK', label: '⚡ 크랙' }, { id: 'BPD', label: '🧠 볼플레잉CB' }, { id: 'IRON', label: '🔋 철강왕' },
+        { id: 'ALL', label: '전체' },
+        { id: 'GEM', label: '💎 숨은보석' },
+        ...(hasMetaFields ? [{ id: 'U23', label: '🌱 U-23' }] : []),
+        { id: 'WC', label: '👑 월클' },
+        ...(!isCB && !isGK ? [{ id: 'CRACK', label: '⚡ 크랙' }] : []),
+        ...(isCB ? [{ id: 'BPD', label: '🧠 볼플레잉CB' }] : []),
+        { id: 'IRON', label: '🔋 철강왕' },
       ];
-      if (hasMetaFields) presets.splice(2, 0, { id: 'U23', label: '🌱 U-23' }, { id: 'LEFT', label: '🦶 왼발' });
+      if (!presets.some(pr => pr.id === filters.preset)) {
+        filters.preset = 'ALL';
+      }
 
       if (!el.dataset.initialized) {
         el.dataset.initialized = '1';
