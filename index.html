@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#090d16" />
+  <meta id="metaThemeColor" name="theme-color" content="#121519" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="ScoutPulse" />
@@ -13,21 +13,230 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
-    :root { --safe-bottom: env(safe-area-inset-bottom, 0px); }
+    :root {
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+
+      /* 소프트 차콜 다크 (눈부심 최소화 기본 테마) */
+      --bg-app: #121519;
+      --bg-surface: #1b1f25;
+      --bg-sub: #232931;
+      --bg-hover: #2b323c;
+      --bg-glass: rgba(18, 21, 25, 0.93);
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.14);
+
+      --text-main: #e6e9ee;
+      --text-sub: #9aa4b2;
+      --text-mute: #6d7785;
+
+      --accent: #38b87c;
+      --accent-text: #0a1912;
+      --accent-soft: rgba(56, 184, 124, 0.14);
+      --accent-fg: #66d4a0;
+      --accent-border: rgba(56, 184, 124, 0.30);
+
+      --accent2: #5b9bd5;
+      --accent2-text: #0a1622;
+      --accent2-soft: rgba(91, 155, 213, 0.15);
+      --accent2-fg: #84bce9;
+
+      --rose-soft: rgba(217, 119, 119, 0.14);
+      --rose-fg: #e69494;
+      --rose-border: rgba(217, 119, 119, 0.32);
+
+      --amber-soft: rgba(217, 167, 74, 0.14);
+      --amber-fg: #e2bd73;
+      --amber-border: rgba(217, 167, 74, 0.28);
+
+      --indigo-soft: rgba(139, 149, 224, 0.15);
+      --indigo-fg: #b4bcf0;
+      --indigo-border: rgba(139, 149, 224, 0.28);
+
+      --toggle-active-bg: #e6e9ee;
+      --toggle-active-fg: #121519;
+
+      --tier5-bg: rgba(217, 167, 74, 0.18); --tier5-fg: #e6c174; --tier5-bd: rgba(217, 167, 74, 0.34);
+      --tier4-bg: rgba(157, 132, 224, 0.18); --tier4-fg: #bfaef2; --tier4-bd: rgba(157, 132, 224, 0.34);
+      --tier3-bg: rgba(91, 155, 213, 0.18); --tier3-fg: #8ec1ec; --tier3-bd: rgba(91, 155, 213, 0.34);
+      --tier2-bg: rgba(56, 184, 124, 0.16); --tier2-fg: #6cd3a2; --tier2-bd: rgba(56, 184, 124, 0.30);
+      --tier1-bg: rgba(148, 163, 184, 0.14); --tier1-fg: #9aa4b2; --tier1-bd: rgba(148, 163, 184, 0.22);
+
+      --pitch-bg: #1c2622;
+      --pitch-stripe: rgba(255, 255, 255, 0.025);
+      --pitch-line: rgba(255, 255, 255, 0.20);
+      --pitch-prim-fill: #38b87c;
+      --pitch-prim-stroke: #7ae0b0;
+      --pitch-prim-text: #081911;
+      --pitch-sec-fill: #4b5563;
+      --pitch-sec-text: #e6e9ee;
+
+      --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.24);
+    }
+
+    [data-theme="light"] {
+      /* 클린 라이트 (풋몹 스타일 편안한 밝은 테마) */
+      --bg-app: #f3f4f6;
+      --bg-surface: #ffffff;
+      --bg-sub: #edf0f4;
+      --bg-hover: #e3e7ee;
+      --bg-glass: rgba(255, 255, 255, 0.93);
+      --border: rgba(15, 23, 42, 0.08);
+      --border-strong: rgba(15, 23, 42, 0.15);
+
+      --text-main: #181c22;
+      --text-sub: #576270;
+      --text-mute: #8892a0;
+
+      --accent: #1d9a5b;
+      --accent-text: #ffffff;
+      --accent-soft: #e6f6ee;
+      --accent-fg: #157a47;
+      --accent-border: #b8e6cf;
+
+      --accent2: #2b74c7;
+      --accent2-text: #ffffff;
+      --accent2-soft: #eaf2fc;
+      --accent2-fg: #1e5da6;
+
+      --rose-soft: #fceeee;
+      --rose-fg: #bf4444;
+      --rose-border: #f2c8c8;
+
+      --amber-soft: #fdf5e6;
+      --amber-fg: #9c6512;
+      --amber-border: #eed7a6;
+
+      --indigo-soft: #eef0fc;
+      --indigo-fg: #4552a8;
+      --indigo-border: #cfd5f6;
+
+      --toggle-active-bg: #181c22;
+      --toggle-active-fg: #ffffff;
+
+      --tier5-bg: #fef3dc; --tier5-fg: #9a600c; --tier5-bd: #efd49c;
+      --tier4-bg: #f1ecfd; --tier4-fg: #6642b8; --tier4-bd: #d6c8f7;
+      --tier3-bg: #e8f2fc; --tier3-fg: #1d5ca3; --tier3-bd: #bdd9f7;
+      --tier2-bg: #e6f6ee; --tier2-fg: #157a47; --tier2-bd: #b5e4cc;
+      --tier1-bg: #eef0f3; --tier1-fg: #5c6672; --tier1-bd: #d8dde4;
+
+      --pitch-bg: #eceff2;
+      --pitch-stripe: rgba(15, 23, 42, 0.025);
+      --pitch-line: rgba(255, 255, 255, 0.94);
+      --pitch-prim-fill: #1b2244;
+      --pitch-prim-stroke: #1b2244;
+      --pitch-prim-text: #ffffff;
+      --pitch-sec-fill: #b4bac2;
+      --pitch-sec-text: #ffffff;
+
+      --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.05);
+    }
+
     body {
-      background-color: #090d16;
-      color: #e2e8f0;
+      background-color: var(--bg-app);
+      color: var(--text-main);
       font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Segoe UI', Roboto, sans-serif;
       -webkit-tap-highlight-color: transparent;
       overscroll-behavior-y: none;
+      transition: background-color 0.2s ease, color 0.2s ease;
     }
-    .surface { background: #111827; border: 1px solid rgba(148, 163, 184, 0.13); }
-    .glass-bar { background: rgba(9, 13, 22, 0.93); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
-    .tier-5 { background: linear-gradient(135deg, #f59e0b, #d97706); color: #090d16; }
-    .tier-4 { background: linear-gradient(135deg, #a855f7, #7c3aed); color: #ffffff; }
-    .tier-3 { background: linear-gradient(135deg, #3b82f6, #2563eb); color: #ffffff; }
-    .tier-2 { background: linear-gradient(135deg, #10b981, #059669); color: #090d16; }
-    .tier-1 { background: #334155; color: #cbd5e1; }
+
+    .bg-app { background-color: var(--bg-app); }
+    .surface {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-card);
+    }
+    .surface-sub {
+      background-color: var(--bg-sub);
+      border: 1px solid var(--border);
+    }
+    .glass-bar {
+      background-color: var(--bg-glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+    .border-theme { border-color: var(--border); }
+    .border-theme-strong { border-color: var(--border-strong); }
+
+    .text-main { color: var(--text-main); }
+    .text-sub { color: var(--text-sub); }
+    .text-mute { color: var(--text-mute); }
+    .text-accent { color: var(--accent-fg); }
+    .text-accent2 { color: var(--accent2-fg); }
+    .text-amber-soft { color: var(--amber-fg); }
+    .text-rose-soft { color: var(--rose-fg); }
+
+    .btn-icon {
+      background-color: var(--bg-sub);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+    }
+    .btn-icon:hover { background-color: var(--bg-hover); }
+
+    .chip {
+      background-color: var(--bg-surface);
+      color: var(--text-sub);
+      border: 1px solid var(--border);
+    }
+    .chip-active {
+      background-color: var(--accent);
+      color: var(--accent-text);
+      border: 1px solid transparent;
+    }
+    .chip-active-2 {
+      background-color: var(--accent2);
+      color: var(--accent2-text);
+      border: 1px solid transparent;
+    }
+    .chip-active-amber {
+      background-color: var(--amber-soft);
+      color: var(--amber-fg);
+      border: 1px solid var(--amber-border);
+    }
+    .badge-accent {
+      background-color: var(--accent-soft);
+      color: var(--accent-fg);
+      border: 1px solid var(--accent-border);
+    }
+    .badge-amber {
+      background-color: var(--amber-soft);
+      color: var(--amber-fg);
+      border: 1px solid var(--amber-border);
+    }
+    .badge-indigo {
+      background-color: var(--indigo-soft);
+      color: var(--indigo-fg);
+      border: 1px solid var(--indigo-border);
+    }
+    .badge-rose {
+      background-color: var(--rose-soft);
+      color: var(--rose-fg);
+      border: 1px solid var(--rose-border);
+    }
+    .toggle-pill-on {
+      background-color: var(--toggle-active-bg);
+      color: var(--toggle-active-fg);
+      border: 1px solid transparent;
+    }
+    .toggle-pill-off {
+      background-color: transparent;
+      color: var(--text-sub);
+      border: 1px solid var(--border-strong);
+    }
+    .input-box {
+      background-color: var(--bg-surface);
+      color: var(--text-main);
+      border: 1px solid var(--border-strong);
+    }
+    .input-box::placeholder { color: var(--text-mute); }
+    .input-box:focus { outline: none; border-color: var(--accent); }
+
+    .tier-5 { background: var(--tier5-bg); color: var(--tier5-fg); border: 1px solid var(--tier5-bd); }
+    .tier-4 { background: var(--tier4-bg); color: var(--tier4-fg); border: 1px solid var(--tier4-bd); }
+    .tier-3 { background: var(--tier3-bg); color: var(--tier3-fg); border: 1px solid var(--tier3-bd); }
+    .tier-2 { background: var(--tier2-bg); color: var(--tier2-fg); border: 1px solid var(--tier2-bd); }
+    .tier-1 { background: var(--tier1-bg); color: var(--tier1-fg); border: 1px solid var(--tier1-bd); }
+
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     .pb-nav { padding-bottom: calc(6.5rem + var(--safe-bottom)); }
@@ -40,32 +249,33 @@
 </head>
 <body class="min-h-screen pb-nav">
 
-  <div id="dropOverlay" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/90 backdrop-blur-sm border-4 border-dashed border-emerald-400">
-    <div class="text-center p-8 rounded-2xl bg-slate-900 shadow-2xl mx-4">
+  <div id="dropOverlay" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm border-4 border-dashed border-[#38b87c]">
+    <div class="text-center p-8 rounded-2xl surface shadow-2xl mx-4">
       <div class="text-4xl mb-3">📂</div>
-      <div class="text-xl font-bold text-white mb-1">JSON 파일 놓기</div>
-      <div class="text-slate-400 text-xs">데이터가 브라우저에 자동 로드됩니다.</div>
+      <div class="text-xl font-bold text-main mb-1">JSON 파일 놓기</div>
+      <div class="text-sub text-xs">데이터가 브라우저에 자동 로드됩니다.</div>
     </div>
   </div>
 
   <!-- 상단 슬림 헤더 -->
-  <header class="sticky top-0 z-30 glass-bar border-b border-slate-800/80">
+  <header class="sticky top-0 z-30 glass-bar border-b border-theme">
     <div class="max-w-3xl mx-auto px-3.5 h-14 flex items-center justify-between gap-2">
       <button id="logoHomeBtn" class="flex items-center gap-2 text-left min-w-0">
-        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-emerald-400 to-sky-500 flex items-center justify-center font-black text-slate-950 text-base shadow shrink-0">S</div>
+        <div class="w-8 h-8 rounded-xl flex items-center justify-center font-black text-base shadow-sm shrink-0" style="background: var(--accent); color: var(--accent-text);">S</div>
         <div class="min-w-0">
-          <div class="text-sm font-extrabold text-white tracking-tight leading-none truncate">ScoutPulse</div>
-          <div id="headerMeta" class="text-[10px] text-slate-400 mt-0.5 truncate">데이터 로딩 중...</div>
+          <div class="text-sm font-extrabold text-main tracking-tight leading-none truncate">ScoutPulse</div>
+          <div id="headerMeta" class="text-[10px] text-sub mt-0.5 truncate">데이터 로딩 중...</div>
         </div>
       </button>
 
       <div class="flex items-center gap-1.5 shrink-0">
-        <div class="inline-flex p-0.5 rounded-xl bg-slate-900 border border-slate-700/80 text-[11px] font-extrabold">
-          <button data-season="2627" class="season-btn px-2.5 py-1.5 rounded-lg transition bg-emerald-500 text-slate-950">26/27</button>
-          <button data-season="2526" class="season-btn px-2.5 py-1.5 rounded-lg transition text-slate-400">25/26</button>
+        <div class="inline-flex p-0.5 rounded-xl surface-sub text-[11px] font-extrabold">
+          <button data-season="2627" class="season-btn px-2 py-1 rounded-lg transition">26/27</button>
+          <button data-season="2526" class="season-btn px-2 py-1 rounded-lg transition">25/26</button>
         </div>
-        <button id="quickSearchShortcut" title="빠른 검색" class="w-8 h-8 rounded-xl bg-slate-800/90 hover:bg-slate-700 flex items-center justify-center text-slate-200 text-xs transition">🔍</button>
-        <label title="JSON 파일 불러오기" class="cursor-pointer w-8 h-8 rounded-xl bg-slate-800/90 hover:bg-slate-700 flex items-center justify-center text-slate-200 text-xs transition">
+        <button id="themeToggleBtn" title="다크/라이트 테마 전환" class="w-8 h-8 rounded-xl btn-icon flex items-center justify-center text-xs transition">☀️</button>
+        <button id="quickSearchShortcut" title="빠른 검색" class="w-8 h-8 rounded-xl btn-icon flex items-center justify-center text-xs transition">🔍</button>
+        <label title="JSON 파일 불러오기" class="cursor-pointer w-8 h-8 rounded-xl btn-icon flex items-center justify-center text-xs transition">
           <span>📂</span>
           <input id="fileInput" type="file" accept=".json,application/json" class="hidden" />
         </label>
@@ -74,13 +284,13 @@
   </header>
 
   <main class="max-w-3xl mx-auto px-3.5 pt-3">
-    <section id="emptyState" class="surface rounded-2xl p-8 text-center mt-8 border-dashed border-2 border-slate-700">
+    <section id="emptyState" class="surface rounded-2xl p-8 text-center mt-8 border-dashed border-2 border-theme-strong">
       <div class="text-5xl mb-3">⚽</div>
-      <h2 class="text-lg font-bold text-white mb-2">데이터를 불러와 주세요</h2>
-      <p class="text-slate-400 text-xs leading-relaxed mb-6">
-        <code class="text-emerald-300">players_2627.json</code> 또는 <code class="text-emerald-300">players_2526.json</code>을 불러올 수 있습니다.
+      <h2 class="text-lg font-bold text-main mb-2">데이터를 불러와 주세요</h2>
+      <p class="text-sub text-xs leading-relaxed mb-6">
+        <code class="text-accent font-semibold">players_2627.json</code> 또는 <code class="text-accent font-semibold">players_2526.json</code>을 불러올 수 있습니다.
       </p>
-      <label class="cursor-pointer inline-flex items-center justify-center gap-2 w-full sm:w-auto px-6 py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm shadow-lg transition">
+      <label class="cursor-pointer inline-flex items-center justify-center gap-2 w-full sm:w-auto px-6 py-3.5 rounded-xl chip-active font-bold text-sm shadow transition">
         <span>JSON 파일 선택</span>
         <input id="fileInputEmpty" type="file" accept=".json,application/json" class="hidden" />
       </label>
@@ -95,61 +305,61 @@
   </main>
 
   <div id="compareDock" class="fixed inset-x-0 z-30 hidden px-3.5 pointer-events-none" style="bottom: calc(4.5rem + var(--safe-bottom));">
-    <div class="max-w-3xl mx-auto pointer-events-auto rounded-2xl bg-slate-900/95 backdrop-blur-md border border-emerald-500/40 shadow-2xl px-3.5 py-2.5 flex items-center justify-between gap-2">
-      <div id="compareDockNames" class="text-xs font-bold text-white truncate flex-1"></div>
+    <div class="max-w-3xl mx-auto pointer-events-auto rounded-2xl surface shadow-2xl px-3.5 py-2.5 flex items-center justify-between gap-2" style="border-color: var(--accent-border);">
+      <div id="compareDockNames" class="text-xs font-bold text-main truncate flex-1"></div>
       <div class="flex items-center gap-1.5 shrink-0">
-        <button id="compareDockGo" class="px-3 py-1.5 rounded-xl bg-emerald-500 text-slate-950 text-xs font-extrabold">비교 보기 →</button>
-        <button id="compareDockClear" class="w-7 h-7 rounded-xl bg-slate-800 text-slate-400 text-xs">✕</button>
+        <button id="compareDockGo" class="px-3 py-1.5 rounded-xl chip-active text-xs font-extrabold">비교 보기 →</button>
+        <button id="compareDockClear" class="w-7 h-7 rounded-xl btn-icon text-xs">✕</button>
       </div>
     </div>
   </div>
 
-  <button id="scrollTopBtn" class="fixed right-4 z-20 hidden w-10 h-10 rounded-full bg-slate-800/90 border border-slate-700 text-slate-200 shadow-lg items-center justify-center text-sm font-bold" style="bottom: calc(5.2rem + var(--safe-bottom));">↑</button>
+  <button id="scrollTopBtn" class="fixed right-4 z-20 hidden w-10 h-10 rounded-full surface text-main shadow-lg items-center justify-center text-sm font-bold" style="bottom: calc(5.2rem + var(--safe-bottom));">↑</button>
 
   <div id="toastBox" class="fixed inset-x-0 z-50 hidden justify-center px-4 pointer-events-none" style="bottom: calc(5.5rem + var(--safe-bottom));">
-    <div id="toastMsg" class="animate-toast px-4 py-2.5 rounded-full bg-slate-800/95 border border-slate-600/80 text-white text-xs font-bold shadow-2xl"></div>
+    <div id="toastMsg" class="animate-toast px-4 py-2.5 rounded-full toggle-pill-on text-xs font-bold shadow-xl"></div>
   </div>
 
-  <nav id="bottomNav" class="fixed bottom-0 inset-x-0 z-30 glass-bar border-t border-slate-800/90 nav-safe">
+  <nav id="bottomNav" class="fixed bottom-0 inset-x-0 z-30 glass-bar border-t border-theme nav-safe">
     <div class="max-w-3xl mx-auto grid grid-cols-4 h-16">
-      <button data-tab="home" class="nav-btn flex flex-col items-center justify-center gap-1 text-emerald-400 transition">
+      <button data-tab="home" class="nav-btn flex flex-col items-center justify-center gap-1 transition">
         <span class="text-lg leading-none">🏆</span>
         <span class="text-[11px] font-bold">홈</span>
       </button>
-      <button data-tab="explore" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 transition">
+      <button data-tab="explore" class="nav-btn flex flex-col items-center justify-center gap-1 transition">
         <span class="text-lg leading-none">🔍</span>
         <span class="text-[11px] font-semibold">탐색</span>
       </button>
-      <button data-tab="teams" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 transition">
+      <button data-tab="teams" class="nav-btn flex flex-col items-center justify-center gap-1 transition">
         <span class="text-lg leading-none">🛡️</span>
         <span class="text-[11px] font-semibold">팀</span>
       </button>
-      <button data-tab="scout" class="nav-btn relative flex flex-col items-center justify-center gap-1 text-slate-400 transition">
+      <button data-tab="scout" class="nav-btn relative flex flex-col items-center justify-center gap-1 transition">
         <span class="text-lg leading-none">⭐</span>
         <span class="text-[11px] font-semibold">비교·찜</span>
-        <span id="navBadge" class="hidden absolute top-2 right-[24%] min-w-[16px] h-4 px-1 rounded-full bg-emerald-500 text-slate-950 text-[10px] font-black flex items-center justify-center">0</span>
+        <span id="navBadge" class="hidden absolute top-2 right-[24%] min-w-[16px] h-4 px-1 rounded-full chip-active text-[10px] font-black flex items-center justify-center">0</span>
       </button>
     </div>
   </nav>
 
-  <div id="filterSheet" class="fixed inset-0 z-40 hidden items-end sm:items-center justify-center bg-black/75 backdrop-blur-xs">
-    <div class="w-full max-w-lg bg-[#111827] border-t sm:border border-slate-700/80 rounded-t-3xl sm:rounded-3xl p-5 max-h-[86vh] overflow-y-auto animate-sheet nav-safe">
-      <div class="w-10 h-1 bg-slate-700 rounded-full mx-auto mb-4 sm:hidden"></div>
+  <div id="filterSheet" class="fixed inset-0 z-40 hidden items-end sm:items-center justify-center bg-black/60 backdrop-blur-xs">
+    <div class="w-full max-w-lg surface rounded-t-3xl sm:rounded-3xl p-5 max-h-[86vh] overflow-y-auto animate-sheet nav-safe">
+      <div class="w-10 h-1 rounded-full mx-auto mb-4 sm:hidden" style="background: var(--border-strong);"></div>
       <div class="flex items-center justify-between mb-4">
-        <h3 class="text-base font-bold text-white">상세 스카우트 필터</h3>
-        <button id="closeFilterSheet" class="w-8 h-8 rounded-full bg-slate-800 text-slate-300 flex items-center justify-center text-sm">✕</button>
+        <h3 class="text-base font-bold text-main">상세 스카우트 필터</h3>
+        <button id="closeFilterSheet" class="w-8 h-8 rounded-full btn-icon flex items-center justify-center text-sm">✕</button>
       </div>
       <div id="filterSheetBody" class="space-y-4"></div>
     </div>
   </div>
 
-  <div id="detailModal" class="fixed inset-0 z-50 hidden bg-[#090d16] overflow-y-auto">
+  <div id="detailModal" class="fixed inset-0 z-50 hidden bg-app overflow-y-auto">
     <div class="max-w-3xl mx-auto min-h-screen flex flex-col pb-12">
-      <div class="sticky top-0 z-20 glass-bar border-b border-slate-800/80 px-3.5 h-14 flex items-center justify-between">
-        <button id="closeDetailBtn" class="h-9 px-3 rounded-xl bg-slate-800/90 text-slate-200 text-xs font-bold flex items-center gap-1">
+      <div class="sticky top-0 z-20 glass-bar border-b border-theme px-3.5 h-14 flex items-center justify-between">
+        <button id="closeDetailBtn" class="h-9 px-3 rounded-xl btn-icon text-xs font-bold flex items-center gap-1">
           <span>←</span><span>뒤로</span>
         </button>
-        <div id="detailTopTitle" class="text-sm font-bold text-white truncate px-2"></div>
+        <div id="detailTopTitle" class="text-sm font-bold text-main truncate px-2"></div>
         <div id="detailTopActions" class="flex items-center gap-1.5"></div>
       </div>
       <div id="detailBody" class="px-3.5 pt-4 flex-1"></div>
@@ -162,6 +372,7 @@
     const LS_STARS = 'sp_starred_ids_v1';
     const LS_NOTES = 'sp_player_notes_v1';
     const LS_RECENT = 'sp_recent_ids_v1';
+    const LS_THEME = 'sp_theme_v1';
 
     const LEAGUES = [
       { code: 'ALL', label: '전체' }, { code: 'EPL', label: 'EPL' }, { code: 'LALIGA', label: '라리가' },
@@ -332,6 +543,7 @@
     ];
 
     const seasonCache = {};
+    let currentTheme = localStorage.getItem(LS_THEME) || 'dark';
     let currentSeason = '2627';
     let allPlayers = [];
     let hasMetaFields = false;
@@ -361,6 +573,39 @@
     let compareChart = null;
     let toastTimer = null;
 
+    // =========================================================================
+    // 테마 전환 (소프트 차콜 다크 ↔ 클린 라이트)
+    // =========================================================================
+    function applyTheme(theme, { notify = false } = {}) {
+      currentTheme = theme === 'light' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', currentTheme);
+      localStorage.setItem(LS_THEME, currentTheme);
+      document.getElementById('metaThemeColor').setAttribute('content', currentTheme === 'light' ? '#f3f4f6' : '#121519');
+      const btn = document.getElementById('themeToggleBtn');
+      if (btn) btn.textContent = currentTheme === 'light' ? '🌙' : '☀️';
+
+      // 열려 있는 레이더 차트 색상 즉시 반영
+      if (detailPlayer && !document.getElementById('detailModal').classList.contains('hidden') && detailSubTab === 'overview') {
+        renderDetailSheet();
+      } else if (activeTab === 'scout' && scoutSubTab === 'compare' && compareIds.length === 2) {
+        renderScoutTab();
+      }
+      if (notify) showToast(currentTheme === 'light' ? '☀️ 클린 라이트 모드로 전환' : '🌙 소프트 다크 모드로 전환');
+    }
+
+    function getChartColors() {
+      const isLight = currentTheme === 'light';
+      return {
+        grid: isLight ? 'rgba(15, 23, 42, 0.11)' : 'rgba(154, 164, 178, 0.18)',
+        label: isLight ? '#334155' : '#cbd5e1',
+        avgLine: isLight ? 'rgba(100, 116, 139, 0.55)' : 'rgba(154, 164, 178, 0.45)',
+        aBorder: isLight ? '#1d9a5b' : '#38b87c',
+        aFill: isLight ? 'rgba(29, 154, 91, 0.18)' : 'rgba(56, 184, 124, 0.22)',
+        bBorder: isLight ? '#c95353' : '#e07a7a',
+        bFill: isLight ? 'rgba(201, 83, 83, 0.18)' : 'rgba(224, 122, 122, 0.22)',
+      };
+    }
+
     function escapeHtml(s) {
       return String(s ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m]);
     }
@@ -381,9 +626,7 @@
     }
 
     function getStatNumeric(p, key, mode = statMode) {
-      if (mode === 'total' || ALWAYS_TOTAL_KEYS.has(key) || RATE_STAT_KEYS.has(key)) {
-        return getTotalStat(p, key);
-      }
+      if (mode === 'total' || ALWAYS_TOTAL_KEYS.has(key) || RATE_STAT_KEYS.has(key)) return getTotalStat(p, key);
       if (!p.stats_p90 || p.stats_p90[key] === undefined) return null;
       return Number(p.stats_p90[key]);
     }
@@ -399,12 +642,10 @@
     }
 
     function statTogglePillsHtml(prefix) {
-      const actCls = 'bg-white text-slate-950 shadow-sm';
-      const inactCls = 'bg-transparent border border-slate-600/80 text-slate-300 hover:border-slate-400';
       return `
         <div class="flex items-center gap-1.5 shrink-0">
-          <button id="${prefix}TotBtn" class="px-3.5 py-1.5 rounded-full text-xs font-extrabold transition ${statMode === 'total' ? actCls : inactCls}">합계</button>
-          <button id="${prefix}P90Btn" class="px-3.5 py-1.5 rounded-full text-xs font-extrabold transition ${statMode === 'p90' ? actCls : inactCls}">90분당</button>
+          <button id="${prefix}TotBtn" class="px-3.5 py-1.5 rounded-full text-xs font-extrabold transition ${statMode === 'total' ? 'toggle-pill-on' : 'toggle-pill-off'}">합계</button>
+          <button id="${prefix}P90Btn" class="px-3.5 py-1.5 rounded-full text-xs font-extrabold transition ${statMode === 'p90' ? 'toggle-pill-on' : 'toggle-pill-off'}">90분당</button>
         </div>
       `;
     }
@@ -463,9 +704,7 @@
       const mb = evalMoneyball(p);
       if (hasMarketValue) {
         if (!mb.actualM || mb.actualM <= 0) return false;
-        if (p.age <= 23) {
-          return (p.overall_percentile >= 75 || (p.sofascore_rating || 0) >= 7.0) && mb.actualM <= 25 && mb.ratio >= 1.15;
-        }
+        if (p.age <= 23) return (p.overall_percentile >= 75 || (p.sofascore_rating || 0) >= 7.0) && mb.actualM <= 25 && mb.ratio >= 1.15;
         return p.overall_percentile >= 80 && mb.actualM <= 18 && mb.ratio >= 1.65;
       }
       return p.age <= 23 && p.overall_percentile >= 80;
@@ -496,8 +735,8 @@
     function flagImgHtml(iso, alt, size = 'sm') {
       if (!iso) return '';
       const cls = size === 'md'
-        ? 'w-5 h-3.5 rounded-[3px] border border-white/15 object-cover shrink-0 shadow-xs'
-        : 'w-4 h-3 rounded-[2px] border border-white/15 object-cover shrink-0';
+        ? 'w-5 h-3.5 rounded-[3px] border border-theme object-cover shrink-0'
+        : 'w-4 h-3 rounded-[2px] border border-theme object-cover shrink-0';
       return `<img src="https://flagcdn.com/w40/${iso}.png" srcset="https://flagcdn.com/w80/${iso}.png 2x" alt="${escapeHtml(alt)}" class="${cls}" loading="lazy" onerror="this.style.display='none'" />`;
     }
     function nationalityBadgeHtml(raw, { size = 'sm', showText = true } = {}) {
@@ -541,32 +780,31 @@
       const drawBadge = (code, isPrimary) => {
         const pt = PITCH_COORDS[code]; if (!pt) return '';
         const w = code.length >= 3 ? 42 : 36, h = 22;
-        const fill = isPrimary ? '#10b981' : '#64748b';
-        const stroke = isPrimary ? '#6ee7b7' : 'rgba(255,255,255,0.22)';
-        const textFill = isPrimary ? '#04131c' : '#f1f5f9';
-        return `<g><rect x="${pt.x - w/2}" y="${pt.y - h/2}" width="${w}" height="${h}" rx="11" fill="${fill}" stroke="${stroke}" stroke-width="${isPrimary ? '1.5' : '1'}" /><text x="${pt.x}" y="${pt.y + 4}" text-anchor="middle" fill="${textFill}" font-size="10.5" font-weight="800" font-family="system-ui, sans-serif">${code}</text></g>`;
+        const fill = isPrimary ? 'var(--pitch-prim-fill)' : 'var(--pitch-sec-fill)';
+        const stroke = isPrimary ? 'var(--pitch-prim-stroke)' : 'transparent';
+        const textFill = isPrimary ? 'var(--pitch-prim-text)' : 'var(--pitch-sec-text)';
+        return `<g><rect x="${pt.x - w/2}" y="${pt.y - h/2}" width="${w}" height="${h}" rx="11" fill="${fill}" stroke="${stroke}" stroke-width="${isPrimary ? '1.2' : '0'}" /><text x="${pt.x}" y="${pt.y + 4}" text-anchor="middle" fill="${textFill}" font-size="10.5" font-weight="800" font-family="system-ui, sans-serif">${code}</text></g>`;
       };
 
       return `
         <div class="surface rounded-2xl p-3.5">
           <div class="flex items-center justify-between mb-2.5">
-            <h3 class="text-xs font-bold text-slate-200">📍 포지션 & 가치 프로필</h3>
-            <span class="text-[10px] ${isExact ? 'text-emerald-400 font-semibold' : 'text-slate-500'}">${isExact ? 'SofaScore 실제 포지션' : '기본 포지션 그룹'}</span>
+            <h3 class="text-xs font-bold text-main">📍 포지션 & 가치 프로필</h3>
+            <span class="text-[10px] ${isExact ? 'text-accent font-semibold' : 'text-mute'}">${isExact ? 'SofaScore 실제 포지션' : '기본 포지션 그룹'}</span>
           </div>
           <div class="grid grid-cols-12 gap-3 items-center">
             <div class="col-span-5">
-              <svg viewBox="0 0 150 200" class="w-full max-w-[150px] mx-auto block rounded-xl shadow-inner">
-                <defs><linearGradient id="pitchBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1d2b3f" /><stop offset="100%" stop-color="#152031" /></linearGradient></defs>
-                <rect x="0" y="0" width="150" height="200" rx="12" fill="url(#pitchBg)" />
-                <rect x="6" y="26" width="138" height="24" fill="rgba(255,255,255,0.025)" />
-                <rect x="6" y="74" width="138" height="26" fill="rgba(255,255,255,0.025)" />
-                <rect x="6" y="124" width="138" height="26" fill="rgba(255,255,255,0.025)" />
-                <rect x="6" y="172" width="138" height="22" fill="rgba(255,255,255,0.025)" />
-                <g fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="1.6">
+              <svg viewBox="0 0 150 200" class="w-full max-w-[150px] mx-auto block rounded-xl">
+                <rect x="0" y="0" width="150" height="200" rx="12" fill="var(--pitch-bg)" />
+                <rect x="6" y="26" width="138" height="24" fill="var(--pitch-stripe)" />
+                <rect x="6" y="74" width="138" height="26" fill="var(--pitch-stripe)" />
+                <rect x="6" y="124" width="138" height="26" fill="var(--pitch-stripe)" />
+                <rect x="6" y="172" width="138" height="22" fill="var(--pitch-stripe)" />
+                <g fill="none" stroke="var(--pitch-line)" stroke-width="1.6">
                   <rect x="6" y="6" width="138" height="188" rx="6" />
                   <line x1="6" y1="100" x2="144" y2="100" />
                   <circle cx="75" cy="100" r="20" />
-                  <circle cx="75" cy="100" r="1.8" fill="rgba(255,255,255,0.3)" />
+                  <circle cx="75" cy="100" r="1.8" fill="var(--pitch-line)" />
                   <rect x="33" y="6" width="84" height="34" /><rect x="53" y="6" width="44" height="13" />
                   <path d="M 55 40 A 21 16 0 0 0 95 40" />
                   <rect x="33" y="160" width="84" height="34" /><rect x="53" y="181" width="44" height="13" />
@@ -578,37 +816,37 @@
             </div>
             <div class="col-span-7 space-y-2">
               <div>
-                <div class="text-[10px] font-bold text-slate-400 mb-1">주 포지션</div>
+                <div class="text-[10px] font-bold text-sub mb-1">주 포지션</div>
                 <div class="flex items-center gap-2">
-                  <span class="px-2.5 py-0.5 rounded-full bg-emerald-500 text-slate-950 text-xs font-black">${primary}</span>
-                  <span class="text-xs font-bold text-white">${PITCH_COORDS[primary]?.kr || primary}</span>
+                  <span class="px-2.5 py-0.5 rounded-full chip-active text-xs font-black">${primary}</span>
+                  <span class="text-xs font-bold text-main">${PITCH_COORDS[primary]?.kr || primary}</span>
                 </div>
               </div>
               <div>
-                <div class="text-[10px] font-bold text-slate-400 mb-1">보조 포지션</div>
+                <div class="text-[10px] font-bold text-sub mb-1">보조 포지션</div>
                 <div class="flex flex-wrap gap-1">
                   ${secondary.length
-                    ? secondary.map(c => `<span class="px-2 py-0.5 rounded-full bg-slate-600/80 text-slate-100 text-[10px] font-bold">${c}</span>`).join('')
-                    : '<span class="text-[11px] text-slate-500">단일 포지션 전문</span>'}
+                    ? secondary.map(c => `<span class="px-2 py-0.5 rounded-full surface-sub text-sub text-[10px] font-bold">${c}</span>`).join('')
+                    : '<span class="text-[11px] text-mute">단일 포지션 전문</span>'}
                 </div>
               </div>
               ${mvStr ? `
-                <div class="p-2 rounded-xl bg-amber-500/10 border border-amber-400/30">
+                <div class="p-2 rounded-xl badge-amber">
                   <div class="flex items-center justify-between">
-                    <span class="text-[10px] text-amber-300 font-bold">TM 예상가치</span>
-                    ${mb.label ? `<span class="text-[10px] font-extrabold ${mb.ratio >= 1.5 ? 'text-emerald-400' : mb.ratio <= 0.65 ? 'text-rose-400' : 'text-slate-300'}">${mb.label}</span>` : ''}
+                    <span class="text-[10px] font-bold">TM 예상가치</span>
+                    ${mb.label ? `<span class="text-[10px] font-extrabold ${mb.ratio >= 1.5 ? 'text-accent' : mb.ratio <= 0.65 ? 'text-rose-soft' : 'text-sub'}">${mb.label}</span>` : ''}
                   </div>
                   <div class="flex items-baseline justify-between mt-0.5">
-                    <span class="text-base font-black text-amber-300">${mvStr}</span>
-                    <span class="text-[10px] text-slate-400">적정 €${mb.expectedM.toFixed(1)}M</span>
+                    <span class="text-base font-black">${mvStr}</span>
+                    <span class="text-[10px] text-sub">적정 €${mb.expectedM.toFixed(1)}M</span>
                   </div>
                 </div>
               ` : ''}
-              <div class="pt-1.5 border-t border-slate-800 grid grid-cols-2 gap-1.5 text-[11px]">
-                ${natInfo ? `<div class="col-span-2 flex items-center gap-1.5 text-slate-200 font-semibold">${flagImgHtml(natInfo.iso, natInfo.label, 'md')}<span>${escapeHtml(natInfo.label)}</span></div>` : ''}
-                ${p.age ? `<div class="px-2 py-1 rounded-lg bg-slate-900 text-slate-300"><span class="text-slate-500 mr-1">나이</span><strong class="text-white">${p.age}세</strong></div>` : ''}
-                ${p.height ? `<div class="px-2 py-1 rounded-lg bg-slate-900 text-slate-300"><span class="text-slate-500 mr-1">신장</span><strong class="text-white">${p.height}cm</strong></div>` : ''}
-                ${footLabel ? `<div class="col-span-2 px-2 py-1 rounded-lg bg-slate-900 text-slate-300"><span class="text-slate-500 mr-1">주발</span><strong class="${p.foot === 'left' ? 'text-emerald-400' : 'text-white'}">${footLabel}</strong></div>` : ''}
+              <div class="pt-1.5 border-t border-theme grid grid-cols-2 gap-1.5 text-[11px]">
+                ${natInfo ? `<div class="col-span-2 flex items-center gap-1.5 text-main font-semibold">${flagImgHtml(natInfo.iso, natInfo.label, 'md')}<span>${escapeHtml(natInfo.label)}</span></div>` : ''}
+                ${p.age ? `<div class="px-2 py-1 rounded-lg surface-sub text-sub"><span class="text-mute mr-1">나이</span><strong class="text-main">${p.age}세</strong></div>` : ''}
+                ${p.height ? `<div class="px-2 py-1 rounded-lg surface-sub text-sub"><span class="text-mute mr-1">신장</span><strong class="text-main">${p.height}cm</strong></div>` : ''}
+                ${footLabel ? `<div class="col-span-2 px-2 py-1 rounded-lg surface-sub text-sub"><span class="text-mute mr-1">주발</span><strong class="${p.foot === 'left' ? 'text-accent' : 'text-main'}">${footLabel}</strong></div>` : ''}
               </div>
             </div>
           </div>
@@ -616,9 +854,20 @@
       `;
     }
 
-    function ratingBadge(r) { const v = Number(r || 0); return v >= 7.5 ? 'bg-sky-500 text-slate-950' : v >= 7.0 ? 'bg-emerald-500 text-slate-950' : v >= 6.5 ? 'bg-amber-400 text-slate-950' : 'bg-orange-500 text-white'; }
-    function pctBarCls(p) { return p >= 80 ? 'bg-emerald-500' : p >= 60 ? 'bg-sky-400' : p >= 40 ? 'bg-amber-400' : 'bg-rose-400'; }
-    function pctTextCls(p) { return p >= 80 ? 'text-emerald-400' : p >= 60 ? 'text-sky-400' : p >= 40 ? 'text-amber-300' : 'text-rose-400'; }
+    // 차분한 시맨틱 평점 & 백분위 색상
+    function ratingBadge(r) {
+      const v = Number(r || 0);
+      if (v >= 7.5) return 'bg-[#2f7cd3] text-white';
+      if (v >= 7.0) return 'bg-[#24a162] text-white';
+      if (v >= 6.5) return 'bg-[#d0932c] text-white';
+      return 'bg-[#c96250] text-white';
+    }
+    function pctBarColor(p) {
+      return p >= 80 ? '#2fa86c' : p >= 60 ? '#4d8dd4' : p >= 40 ? '#d29a3b' : '#cf6e6e';
+    }
+    function pctTextCls(p) {
+      return p >= 80 ? 'text-accent' : p >= 60 ? 'text-accent2' : p >= 40 ? 'text-amber-soft' : 'text-rose-soft';
+    }
 
     function expandSearchQuery(raw) {
       const q = raw.trim().toLowerCase(); if (!q) return [];
@@ -647,8 +896,8 @@
       const detailOpen = !document.getElementById('detailModal').classList.contains('hidden');
       if (cmp.length > 0 && activeTab !== 'scout' && !detailOpen) {
         namesEl.innerHTML = cmp.length === 2
-          ? `<span class="text-emerald-400">${escapeHtml(cmp[0].name)}</span> <span class="text-slate-400 mx-1">VS</span> <span class="text-rose-400">${escapeHtml(cmp[1].name)}</span>`
-          : `<span class="text-emerald-400">${escapeHtml(cmp[0].name)}</span> <span class="text-slate-400 font-normal ml-1">· 1명 더 선택</span>`;
+          ? `<span class="text-accent">${escapeHtml(cmp[0].name)}</span> <span class="text-mute mx-1">VS</span> <span class="text-rose-soft">${escapeHtml(cmp[1].name)}</span>`
+          : `<span class="text-accent">${escapeHtml(cmp[0].name)}</span> <span class="text-sub font-normal ml-1">· 1명 더 선택</span>`;
         dock.classList.remove('hidden');
       } else dock.classList.add('hidden');
     }
@@ -672,7 +921,7 @@
     function updateSeasonButtons() {
       document.querySelectorAll('.season-btn').forEach(b => {
         const act = b.dataset.season === currentSeason;
-        b.classList.toggle('bg-emerald-500', act); b.classList.toggle('text-slate-950', act); b.classList.toggle('text-slate-400', !act);
+        b.className = `season-btn px-2 py-1 rounded-lg transition ${act ? 'chip-active' : 'text-sub'}`;
       });
     }
 
@@ -711,7 +960,8 @@
       ['home', 'explore', 'teams', 'scout'].forEach(t => document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab));
       document.querySelectorAll('.nav-btn').forEach(btn => {
         const isAct = btn.dataset.tab === tab;
-        btn.classList.toggle('text-emerald-400', isAct); btn.classList.toggle('text-slate-400', !isAct);
+        btn.classList.toggle('text-accent', isAct);
+        btn.classList.toggle('text-sub', !isAct);
       });
       window.scrollTo({ top: 0, behavior: 'instant' });
       updateCompareDock();
@@ -732,42 +982,42 @@
       return `
         <div class="player-card surface rounded-2xl p-3.5 active:scale-[0.99] transition cursor-pointer flex items-center justify-between gap-2.5" data-id="${escapeHtml(p.id)}">
           <div class="flex items-center gap-2.5 min-w-0 flex-1">
-            ${rankNum !== null ? `<div class="w-6 text-center font-black text-sm ${rankNum <= 3 ? 'text-emerald-400' : 'text-slate-500'}">${rankNum}</div>` : ''}
+            ${rankNum !== null ? `<div class="w-6 text-center font-black text-sm ${rankNum <= 3 ? 'text-accent' : 'text-mute'}">${rankNum}</div>` : ''}
             <div class="min-w-0 flex-1">
               <div class="flex items-center gap-1.5 flex-wrap">
-                <span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold tier-${p.tier_rank}">${escapeHtml(p.tier)}</span>
-                <span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/25 text-[10px] font-extrabold">${posInfo.primary}</span>
-                ${mvStr ? `<span class="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-400/25 text-[10px] font-extrabold">${mvStr}</span>` : ''}
-                <span class="text-sm font-bold text-white truncate">${escapeHtml(p.name)}</span>
+                <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold tier-${p.tier_rank}">${escapeHtml(p.tier)}</span>
+                <span class="px-1.5 py-0.5 rounded-md badge-accent text-[10px] font-bold">${posInfo.primary}</span>
+                ${mvStr ? `<span class="px-1.5 py-0.5 rounded-md badge-amber text-[10px] font-bold">${mvStr}</span>` : ''}
+                <span class="text-sm font-bold text-main truncate">${escapeHtml(p.name)}</span>
               </div>
-              <div class="flex items-center flex-wrap gap-x-1.5 gap-y-0.5 text-[11px] text-slate-400 mt-1">
+              <div class="flex items-center flex-wrap gap-x-1.5 gap-y-0.5 text-[11px] text-sub mt-1">
                 <span class="truncate max-w-[130px]">${escapeHtml(p.team)}</span>
                 ${p.age ? `<span>· ${p.age}세</span>` : ''}
                 ${natHtml ? `<span>·</span>${natHtml}` : ''}
               </div>
               <div class="flex items-center flex-wrap gap-1.5 mt-1 text-[11px]">
-                ${gemTag ? `<span class="px-1.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 text-[10px] font-bold">${gemTag}</span>` : `<span class="text-slate-300 truncate">${escapeHtml(p.primary_archetype)}</span>`}
-                <span class="text-slate-600">·</span>
-                <span class="text-slate-400 shrink-0">${p.position_group === 'GK' ? `선방률 ${p.stats_p90?.save_pct ?? 0}%` : `${g}G ${a}A`}</span>
+                ${gemTag ? `<span class="px-1.5 py-0.5 rounded-full badge-accent text-[10px] font-bold">${gemTag}</span>` : `<span class="text-sub truncate">${escapeHtml(p.primary_archetype)}</span>`}
+                <span class="text-mute">·</span>
+                <span class="text-mute shrink-0 font-medium">${p.position_group === 'GK' ? `선방률 ${p.stats_p90?.save_pct ?? 0}%` : `${g}G ${a}A`}</span>
               </div>
             </div>
           </div>
           <div class="flex items-center gap-2 shrink-0">
             ${rightMetric ? `
               <div class="text-right">
-                <div class="text-sm font-black text-emerald-400">${rightMetric.val}</div>
-                <div class="text-[10px] text-slate-400">${rightMetric.label}</div>
+                <div class="text-sm font-black text-accent">${rightMetric.val}</div>
+                <div class="text-[10px] text-mute">${rightMetric.label}</div>
               </div>
             ` : `
               <div class="text-right">
-                <span class="inline-block px-2 py-0.5 rounded-lg text-xs font-black ${ratingBadge(p.sofascore_rating)}">${(p.sofascore_rating || 0).toFixed(2)}</span>
+                <span class="inline-block px-2 py-0.5 rounded-lg text-xs font-extrabold ${ratingBadge(p.sofascore_rating)}">${(p.sofascore_rating || 0).toFixed(2)}</span>
                 <div class="text-[10px] font-semibold ${pctTextCls(p.overall_percentile)} mt-1">백분위 ${p.overall_percentile.toFixed(0)}</div>
               </div>
             `}
             ${showActions ? `
               <div class="flex flex-col gap-1">
-                <button class="star-btn w-7 h-7 rounded-lg flex items-center justify-center text-xs ${isStar ? 'bg-amber-400/20 text-amber-300' : 'bg-slate-800/80 text-slate-500'}" data-id="${escapeHtml(p.id)}" title="찜">★</button>
-                <button class="cmp-btn w-7 h-7 rounded-lg flex items-center justify-center text-[10px] font-bold ${isCmp ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800/80 text-slate-400'}" data-id="${escapeHtml(p.id)}" title="비교">VS</button>
+                <button class="star-btn w-7 h-7 rounded-lg flex items-center justify-center text-xs ${isStar ? 'badge-amber' : 'btn-icon text-mute'}" data-id="${escapeHtml(p.id)}" title="찜">★</button>
+                <button class="cmp-btn w-7 h-7 rounded-lg flex items-center justify-center text-[10px] font-bold ${isCmp ? 'chip-active' : 'btn-icon text-sub'}" data-id="${escapeHtml(p.id)}" title="비교">VS</button>
               </div>
             ` : ''}
           </div>
@@ -830,42 +1080,42 @@
       el.innerHTML = `
         ${recentPlayers.length ? `
           <div class="space-y-1.5">
-            <div class="text-[11px] font-bold text-slate-400 px-0.5">🕘 최근 본 선수</div>
+            <div class="text-[11px] font-bold text-sub px-0.5">🕘 최근 본 선수</div>
             <div class="flex gap-2 overflow-x-auto no-scrollbar pb-0.5">
               ${recentPlayers.map(p => {
                 const nat = parseNationality(p.nationality);
-                return `<button class="recent-chip shrink-0 surface rounded-xl px-3 py-2 text-left flex items-center gap-2 hover:border-emerald-400/50 transition" data-id="${escapeHtml(p.id)}">${nat ? flagImgHtml(nat.iso, nat.label, 'sm') : ''}<div><div class="text-xs font-bold text-white leading-tight">${escapeHtml(p.name)}</div><div class="text-[10px] text-slate-400">${escapeHtml(p.team)}</div></div></button>`;
+                return `<button class="recent-chip shrink-0 surface rounded-xl px-3 py-2 text-left flex items-center gap-2 transition" data-id="${escapeHtml(p.id)}">${nat ? flagImgHtml(nat.iso, nat.label, 'sm') : ''}<div><div class="text-xs font-bold text-main leading-tight">${escapeHtml(p.name)}</div><div class="text-[10px] text-sub">${escapeHtml(p.team)}</div></div></button>`;
               }).join('')}
             </div>
           </div>
         ` : ''}
         <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
-          ${LEAGUES.map(l => `<button class="home-lg-chip shrink-0 px-3.5 py-2 rounded-full text-xs font-bold transition ${homeLeague === l.code ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800/90 text-slate-300'}" data-lg="${l.code}">${l.label}</button>`).join('')}
+          ${LEAGUES.map(l => `<button class="home-lg-chip shrink-0 px-3.5 py-2 rounded-full text-xs font-bold transition ${homeLeague === l.code ? 'chip-active' : 'chip'}" data-lg="${l.code}">${l.label}</button>`).join('')}
         </div>
         <div class="grid grid-cols-3 gap-2">
-          <div class="surface rounded-2xl p-3 text-center"><div class="text-[11px] text-slate-400">등록 선수</div><div class="text-lg font-black text-white mt-0.5">${pool.length.toLocaleString()}</div></div>
-          <div class="surface rounded-2xl p-3 text-center"><div class="text-[11px] text-amber-400 font-semibold">월드클래스</div><div class="text-lg font-black text-white mt-0.5">${pool.filter(p => p.tier_rank === 5).length}명</div></div>
-          <div class="surface rounded-2xl p-3 text-center"><div class="text-[11px] text-emerald-400 font-semibold">숨은 보석</div><div class="text-lg font-black text-white mt-0.5">${pool.filter(isHiddenGem).length}명</div></div>
+          <div class="surface rounded-2xl p-3 text-center"><div class="text-[11px] text-sub">등록 선수</div><div class="text-lg font-black text-main mt-0.5">${pool.length.toLocaleString()}</div></div>
+          <div class="surface rounded-2xl p-3 text-center"><div class="text-[11px] text-amber-soft font-semibold">월드클래스</div><div class="text-lg font-black text-main mt-0.5">${pool.filter(p => p.tier_rank === 5).length}명</div></div>
+          <div class="surface rounded-2xl p-3 text-center"><div class="text-[11px] text-accent font-semibold">숨은 보석</div><div class="text-lg font-black text-main mt-0.5">${pool.filter(isHiddenGem).length}명</div></div>
         </div>
         <div class="space-y-2.5">
           <div class="flex items-center justify-between px-0.5">
-            <h2 class="text-base font-extrabold text-white">🔥 ${currentSeason === '2627' ? '26/27' : '25/26'} 리더보드 TOP 5</h2>
-            <span class="text-[11px] text-slate-400">${curM.minMin > 90 ? `${curM.minMin}분 이상` : '시즌 합계 기준'}</span>
+            <h2 class="text-base font-extrabold text-main">🔥 ${currentSeason === '2627' ? '26/27' : '25/26'} 리더보드 TOP 5</h2>
+            <span class="text-[11px] text-sub">${curM.minMin > 90 ? `${curM.minMin}분 이상` : '시즌 합계 기준'}</span>
           </div>
           <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
-            ${metrics.map(m => `<button class="home-m-chip shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold transition ${homeMetric === m.id ? 'bg-sky-500 text-slate-950' : 'bg-slate-900 border border-slate-800 text-slate-300'}" data-m="${m.id}">${m.label}</button>`).join('')}
+            ${metrics.map(m => `<button class="home-m-chip shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold transition ${homeMetric === m.id ? 'chip-active-2' : 'chip'}" data-m="${m.id}">${m.label}</button>`).join('')}
           </div>
-          <div class="space-y-2">${leaders.length ? leaders.map((p, idx) => playerCardHtml(p, { rankNum: idx + 1, rightMetric: { val: curM.fmt(curM.fn(p)), label: curM.sub }, showActions: false })).join('') : '<div class="surface rounded-2xl p-6 text-center text-xs text-slate-400">해당 조건의 선수가 없습니다.</div>'}</div>
+          <div class="space-y-2">${leaders.length ? leaders.map((p, idx) => playerCardHtml(p, { rankNum: idx + 1, rightMetric: { val: curM.fmt(curM.fn(p)), label: curM.sub }, showActions: false })).join('') : '<div class="surface rounded-2xl p-6 text-center text-xs text-sub">해당 조건의 선수가 없습니다.</div>'}</div>
         </div>
         <div class="space-y-2.5 pt-1">
           <div class="flex items-center justify-between px-0.5">
             <div>
-              <h2 class="text-base font-extrabold text-white">💎 숨은 보석 (머니볼 픽)</h2>
-              <p class="text-[11px] text-slate-400">빅클럽·27세+ 제외 · U-23 원석 & 24~26세 능력치 대비 저평가</p>
+              <h2 class="text-base font-extrabold text-main">💎 숨은 보석 (머니볼 픽)</h2>
+              <p class="text-[11px] text-sub">빅클럽·27세+ 제외 · U-23 원석 & 24~26세 능력치 대비 저평가</p>
             </div>
-            <button id="goHiddenGemsBtn" class="text-xs font-bold text-emerald-400 shrink-0">전체 보기 →</button>
+            <button id="goHiddenGemsBtn" class="text-xs font-bold text-accent shrink-0">전체 보기 →</button>
           </div>
-          <div class="space-y-2">${hiddenGems.length ? hiddenGems.map(p => playerCardHtml(p, { showActions: true, showGemTag: true })).join('') : '<div class="surface rounded-2xl p-6 text-center text-xs text-slate-400">조건에 맞는 선수가 없습니다.</div>'}</div>
+          <div class="space-y-2">${hiddenGems.length ? hiddenGems.map(p => playerCardHtml(p, { showActions: true, showGemTag: true })).join('') : '<div class="surface rounded-2xl p-6 text-center text-xs text-sub">조건에 맞는 선수가 없습니다.</div>'}</div>
         </div>
       `;
       el.querySelectorAll('.recent-chip').forEach(b => b.addEventListener('click', () => { const p = allPlayers.find(x => x.id === b.dataset.id); if (p) openDetailSheet(p); }));
@@ -944,35 +1194,33 @@
         ...(isCB ? [{ id: 'BPD', label: '🧠 볼플레잉CB' }] : []),
         { id: 'IRON', label: '🔋 철강왕' },
       ];
-      if (!presets.some(pr => pr.id === filters.preset)) {
-        filters.preset = 'ALL';
-      }
+      if (!presets.some(pr => pr.id === filters.preset)) filters.preset = 'ALL';
 
       if (!el.dataset.initialized) {
         el.dataset.initialized = '1';
         el.innerHTML = `
-          <div class="sticky top-14 z-20 bg-[#090d16]/95 pt-1 pb-2 space-y-2 border-b border-slate-800/60">
+          <div class="sticky top-14 z-20 glass-bar pt-1 pb-2 space-y-2 border-b border-theme">
             <div class="flex gap-1.5">
               <div class="relative flex-1">
                 <input id="exploreSearch" type="text" placeholder="선수·팀(한글)·국적·포지션(LW,AM)..."
-                  class="w-full h-11 pl-3.5 pr-9 rounded-xl bg-[#111827] border border-slate-700/80 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400" />
-                <button id="clearSearchBtn" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-slate-800 text-slate-400 text-xs">✕</button>
+                  class="w-full h-11 pl-3.5 pr-9 rounded-xl input-box text-sm" />
+                <button id="clearSearchBtn" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full btn-icon text-xs">✕</button>
               </div>
-              <button id="openFilterBtn" class="h-11 px-3 rounded-xl bg-[#111827] border border-slate-700/80 text-xs font-bold text-white flex items-center gap-1 shrink-0">
+              <button id="openFilterBtn" class="h-11 px-3 rounded-xl surface text-xs font-bold text-main flex items-center gap-1 shrink-0">
                 <span>🎛️ 필터</span>
-                <span id="filterBadge" class="hidden px-1.5 py-0.5 rounded-full bg-emerald-500 text-slate-950 text-[10px] font-black">0</span>
+                <span id="filterBadge" class="hidden px-1.5 py-0.5 rounded-full chip-active text-[10px] font-black">0</span>
               </button>
             </div>
             <div id="posQuickChips" class="flex gap-1.5 overflow-x-auto no-scrollbar"></div>
             <div id="presetChips" class="flex gap-1.5 overflow-x-auto no-scrollbar"></div>
             <div id="activeFilterTags" class="hidden flex-wrap gap-1.5 pt-0.5"></div>
-            <div class="flex items-center justify-between text-[11px] text-slate-400 px-0.5 pt-0.5">
+            <div class="flex items-center justify-between text-[11px] text-sub px-0.5 pt-0.5">
               <span id="exploreCount" class="font-semibold">0명</span>
               <div class="flex items-center gap-2">
-                <select id="quickSortSelect" class="bg-slate-900 border border-slate-700/80 rounded-lg px-2 py-1 text-[11px] font-bold text-slate-200 focus:outline-none focus:border-emerald-400">
+                <select id="quickSortSelect" class="input-box rounded-lg px-2 py-1 text-[11px] font-bold">
                   ${SORT_OPTS.map(s => `<option value="${s.v}">${s.l}</option>`).join('')}
                 </select>
-                <button id="exploreResetBtn" class="text-emerald-400 font-bold">초기화</button>
+                <button id="exploreResetBtn" class="text-accent font-bold">초기화</button>
               </div>
             </div>
           </div>
@@ -995,11 +1243,11 @@
       badge.classList.toggle('hidden', activeCnt === 0);
 
       const posEl = document.getElementById('posQuickChips');
-      posEl.innerHTML = POS_LIST.map(po => `<button class="pos-q-chip shrink-0 px-3 py-1 rounded-lg text-[11px] font-extrabold transition ${filters.pos === po.code ? 'bg-sky-500 text-slate-950' : 'bg-slate-900 border border-slate-800 text-slate-300'}" data-po="${po.code}">${po.label}</button>`).join('');
+      posEl.innerHTML = POS_LIST.map(po => `<button class="pos-q-chip shrink-0 px-3 py-1 rounded-lg text-[11px] font-extrabold transition ${filters.pos === po.code ? 'chip-active-2' : 'chip'}" data-po="${po.code}">${po.label}</button>`).join('');
       posEl.querySelectorAll('.pos-q-chip').forEach(b => b.addEventListener('click', () => { filters.pos = b.dataset.po; filters.exactPos = 'ALL'; exploreLimit = 30; renderExploreTab(); }));
 
       const chipsEl = document.getElementById('presetChips');
-      chipsEl.innerHTML = presets.map(pr => `<button class="preset-chip shrink-0 px-3 py-1 rounded-full text-[11px] font-bold transition ${filters.preset === pr.id ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800/90 text-slate-300'}" data-pr="${pr.id}">${pr.label}</button>`).join('');
+      chipsEl.innerHTML = presets.map(pr => `<button class="preset-chip shrink-0 px-3 py-1 rounded-full text-[11px] font-bold transition ${filters.preset === pr.id ? 'chip-active' : 'chip'}" data-pr="${pr.id}">${pr.label}</button>`).join('');
       chipsEl.querySelectorAll('.preset-chip').forEach(b => b.addEventListener('click', () => {
         filters.preset = b.dataset.pr;
         if (b.dataset.pr === 'GEM') filters.sort = 'moneyball';
@@ -1019,7 +1267,7 @@
       const tagWrap = document.getElementById('activeFilterTags');
       if (tags.length) {
         tagWrap.classList.remove('hidden'); tagWrap.classList.add('flex');
-        tagWrap.innerHTML = tags.map(t => `<button class="rm-ftag px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 text-[10px] font-bold flex items-center gap-1" data-k="${t.k}"><span>${t.l}</span><span>✕</span></button>`).join('');
+        tagWrap.innerHTML = tags.map(t => `<button class="rm-ftag px-2 py-0.5 rounded-full badge-accent text-[10px] font-bold flex items-center gap-1" data-k="${t.k}"><span>${t.l}</span><span>✕</span></button>`).join('');
         tagWrap.querySelectorAll('.rm-ftag').forEach(b => b.addEventListener('click', () => {
           const k = b.dataset.k;
           if (k === 'minMinutes') filters.minMinutes = 0;
@@ -1042,11 +1290,11 @@
       const slice = list.slice(0, exploreLimit);
       const listEl = document.getElementById('exploreList');
       const showGem = filters.preset === 'GEM' || filters.sort === 'moneyball';
-      listEl.innerHTML = slice.length ? slice.map(p => playerCardHtml(p, { showGemTag: showGem })).join('') : '<div class="surface rounded-2xl p-10 text-center text-xs text-slate-400">조건에 맞는 선수가 없습니다.</div>';
+      listEl.innerHTML = slice.length ? slice.map(p => playerCardHtml(p, { showGemTag: showGem })).join('') : '<div class="surface rounded-2xl p-10 text-center text-xs text-sub">조건에 맞는 선수가 없습니다.</div>';
       bindCardEvents(listEl);
       const moreWrap = document.getElementById('exploreMoreWrap');
       if (list.length > exploreLimit) {
-        moreWrap.innerHTML = `<button id="loadMoreBtn" class="w-full py-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 transition">더 보기 (${slice.length} / ${list.length.toLocaleString()}명)</button>`;
+        moreWrap.innerHTML = `<button id="loadMoreBtn" class="w-full py-3.5 rounded-xl surface text-xs font-bold text-main transition">더 보기 (${slice.length} / ${list.length.toLocaleString()}명)</button>`;
         document.getElementById('loadMoreBtn').addEventListener('click', () => { exploreLimit += 30; updateExploreListOnly(); });
       } else moreWrap.innerHTML = '';
     }
@@ -1058,27 +1306,27 @@
       const mvOpts = [{ v: 999, l: '전체' }, { v: 5, l: '€5M↓' }, { v: 10, l: '€10M↓' }, { v: 20, l: '€20M↓' }, { v: 40, l: '€40M↓' }];
 
       body.innerHTML = `
-        <div><div class="text-xs font-bold text-slate-400 mb-2">리그</div><div class="grid grid-cols-3 gap-1.5">${LEAGUES.map(l => `<button class="fs-lg py-2 rounded-xl text-xs font-bold ${filters.league === l.code ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800 text-slate-300'}" data-v="${l.code}">${l.label}</button>`).join('')}</div></div>
-        <div><div class="text-xs font-bold text-slate-400 mb-2">세부 포지션 (LW · RW · 중앙 AM 분리)</div><div class="grid grid-cols-4 gap-1.5">${EXACT_POS_LIST.map(ep => `<button class="fs-epos py-2 rounded-xl text-xs font-bold ${filters.exactPos === ep ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800 text-slate-300'}" data-v="${ep}">${ep === 'ALL' ? '전체' : ep}</button>`).join('')}</div></div>
+        <div><div class="text-xs font-bold text-sub mb-2">리그</div><div class="grid grid-cols-3 gap-1.5">${LEAGUES.map(l => `<button class="fs-lg py-2 rounded-xl text-xs font-bold ${filters.league === l.code ? 'chip-active' : 'surface-sub text-sub'}" data-v="${l.code}">${l.label}</button>`).join('')}</div></div>
+        <div><div class="text-xs font-bold text-sub mb-2">세부 포지션 (LW · RW · 중앙 AM 분리)</div><div class="grid grid-cols-4 gap-1.5">${EXACT_POS_LIST.map(ep => `<button class="fs-epos py-2 rounded-xl text-xs font-bold ${filters.exactPos === ep ? 'chip-active' : 'surface-sub text-sub'}" data-v="${ep}">${ep === 'ALL' ? '전체' : ep}</button>`).join('')}</div></div>
         ${hasMarketValue ? `
-          <div><div class="text-xs font-bold text-slate-400 mb-2">TM 예상가치 상한</div><div class="grid grid-cols-5 gap-1.5">${mvOpts.map(m => `<button class="fs-mv py-2 rounded-xl text-[11px] font-bold ${filters.maxValueM === m.v ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 text-slate-300'}" data-v="${m.v}">${m.l}</button>`).join('')}</div></div>
+          <div><div class="text-xs font-bold text-sub mb-2">TM 예상가치 상한</div><div class="grid grid-cols-5 gap-1.5">${mvOpts.map(m => `<button class="fs-mv py-2 rounded-xl text-[11px] font-bold ${filters.maxValueM === m.v ? 'chip-active-amber' : 'surface-sub text-sub'}" data-v="${m.v}">${m.l}</button>`).join('')}</div></div>
         ` : ''}
-        <div class="flex items-center justify-between px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-800">
-          <span class="text-xs font-bold text-slate-200">유럽 18개 빅클럽 소속 제외</span>
-          <button id="fsExclBig" class="px-3 py-1 rounded-lg text-xs font-extrabold ${filters.excludeBig ? 'bg-emerald-500 text-slate-950' : 'bg-slate-700 text-slate-300'}">${filters.excludeBig ? 'ON' : 'OFF'}</button>
+        <div class="flex items-center justify-between px-3 py-2.5 rounded-xl surface-sub">
+          <span class="text-xs font-bold text-main">유럽 18개 빅클럽 소속 제외</span>
+          <button id="fsExclBig" class="px-3 py-1 rounded-lg text-xs font-extrabold ${filters.excludeBig ? 'chip-active' : 'chip'}">${filters.excludeBig ? 'ON' : 'OFF'}</button>
         </div>
-        <div><div class="text-xs font-bold text-slate-400 mb-2">티어</div><div class="grid grid-cols-3 gap-1.5">${TIER_LIST.map(t => `<button class="fs-tier py-2 rounded-xl text-xs font-bold ${filters.tier === t.rank ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800 text-slate-300'}" data-v="${t.rank}">${t.label}</button>`).join('')}</div></div>
-        <div><div class="text-xs font-bold text-slate-400 mb-2">최소 출전시간</div><div class="grid grid-cols-5 gap-1.5">${minOpts.map(m => `<button class="fs-min py-2 rounded-xl text-[11px] font-bold ${filters.minMinutes === m.v ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800 text-slate-300'}" data-v="${m.v}">${m.l}</button>`).join('')}</div></div>
+        <div><div class="text-xs font-bold text-sub mb-2">티어</div><div class="grid grid-cols-3 gap-1.5">${TIER_LIST.map(t => `<button class="fs-tier py-2 rounded-xl text-xs font-bold ${filters.tier === t.rank ? 'chip-active' : 'surface-sub text-sub'}" data-v="${t.rank}">${t.label}</button>`).join('')}</div></div>
+        <div><div class="text-xs font-bold text-sub mb-2">최소 출전시간</div><div class="grid grid-cols-5 gap-1.5">${minOpts.map(m => `<button class="fs-min py-2 rounded-xl text-[11px] font-bold ${filters.minMinutes === m.v ? 'chip-active' : 'surface-sub text-sub'}" data-v="${m.v}">${m.l}</button>`).join('')}</div></div>
         ${hasMetaFields ? `
           <div class="grid grid-cols-2 gap-3">
-            <div><div class="text-xs font-bold text-slate-400 mb-2">나이 제한</div><div class="grid grid-cols-4 gap-1">${[{v:99,l:'전체'},{v:26,l:'U26'},{v:23,l:'U23'},{v:21,l:'U21'}].map(a => `<button class="fs-age py-2 rounded-xl text-[11px] font-bold ${filters.maxAge === a.v ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800 text-slate-300'}" data-v="${a.v}">${a.l}</button>`).join('')}</div></div>
-            <div><div class="text-xs font-bold text-slate-400 mb-2">주발</div><div class="grid grid-cols-3 gap-1">${[{v:'ALL',l:'전체'},{v:'left',l:'왼발'},{v:'right',l:'오른발'}].map(f => `<button class="fs-foot py-2 rounded-xl text-xs font-bold ${filters.foot === f.v ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800 text-slate-300'}" data-v="${f.v}">${f.l}</button>`).join('')}</div></div>
+            <div><div class="text-xs font-bold text-sub mb-2">나이 제한</div><div class="grid grid-cols-4 gap-1">${[{v:99,l:'전체'},{v:26,l:'U26'},{v:23,l:'U23'},{v:21,l:'U21'}].map(a => `<button class="fs-age py-2 rounded-xl text-[11px] font-bold ${filters.maxAge === a.v ? 'chip-active' : 'surface-sub text-sub'}" data-v="${a.v}">${a.l}</button>`).join('')}</div></div>
+            <div><div class="text-xs font-bold text-sub mb-2">주발</div><div class="grid grid-cols-3 gap-1">${[{v:'ALL',l:'전체'},{v:'left',l:'왼발'},{v:'right',l:'오른발'}].map(f => `<button class="fs-foot py-2 rounded-xl text-xs font-bold ${filters.foot === f.v ? 'chip-active' : 'surface-sub text-sub'}" data-v="${f.v}">${f.l}</button>`).join('')}</div></div>
           </div>
         ` : ''}
-        <div><div class="text-xs font-bold text-slate-400 mb-2">정렬 기준</div><div class="grid grid-cols-3 gap-1.5">${SORT_OPTS.map(s => `<button class="fs-sort py-2 rounded-xl text-[11px] font-bold ${filters.sort === s.v ? 'bg-sky-500 text-slate-950' : 'bg-slate-800 text-slate-300'}" data-v="${s.v}">${s.l}</button>`).join('')}</div></div>
+        <div><div class="text-xs font-bold text-sub mb-2">정렬 기준</div><div class="grid grid-cols-3 gap-1.5">${SORT_OPTS.map(s => `<button class="fs-sort py-2 rounded-xl text-[11px] font-bold ${filters.sort === s.v ? 'chip-active-2' : 'surface-sub text-sub'}" data-v="${s.v}">${s.l}</button>`).join('')}</div></div>
         <div class="grid grid-cols-3 gap-2 pt-2">
-          <button id="fsReset" class="py-3 rounded-xl bg-slate-800 text-slate-300 text-xs font-bold">초기화</button>
-          <button id="fsApply" class="col-span-2 py-3 rounded-xl bg-emerald-500 text-slate-950 text-sm font-extrabold">적용하기</button>
+          <button id="fsReset" class="py-3 rounded-xl surface-sub text-sub text-xs font-bold">초기화</button>
+          <button id="fsApply" class="col-span-2 py-3 rounded-xl chip-active text-sm font-extrabold">적용하기</button>
         </div>
       `;
 
@@ -1118,21 +1366,21 @@
         const groupedHtml = posOrder.map(pos => {
           const members = squad.filter(p => p.position_group === pos).sort((a, b) => b.tier_rank - a.tier_rank || b.overall_percentile - a.overall_percentile);
           if (!members.length) return '';
-          return `<div class="space-y-2"><div class="text-xs font-extrabold text-sky-400 px-1 pt-1">${POS_FULL[pos]} (${members.length})</div>${members.map(p => playerCardHtml(p)).join('')}</div>`;
+          return `<div class="space-y-2"><div class="text-xs font-extrabold text-accent2 px-1 pt-1">${POS_FULL[pos]} (${members.length})</div>${members.map(p => playerCardHtml(p)).join('')}</div>`;
         }).join('');
         el.innerHTML = `
-          <button id="backTeamsBtn" class="px-3 py-2 rounded-xl bg-slate-800 text-xs font-bold text-slate-200">← 팀 목록으로</button>
+          <button id="backTeamsBtn" class="px-3 py-2 rounded-xl btn-icon text-xs font-bold">← 팀 목록으로</button>
           <div class="surface rounded-2xl p-4">
             <div class="flex items-center justify-between">
-              <div class="text-xs text-slate-400">${escapeHtml(squad[0]?.league || '')}</div>
-              ${totalMv > 0 ? `<span class="px-2 py-0.5 rounded-lg bg-amber-500/15 text-amber-300 text-xs font-extrabold">스쿼드 ${formatEur(totalMv)}</span>` : ''}
+              <div class="text-xs text-sub">${escapeHtml(squad[0]?.league || '')}</div>
+              ${totalMv > 0 ? `<span class="px-2 py-0.5 rounded-lg badge-amber text-xs font-extrabold">스쿼드 ${formatEur(totalMv)}</span>` : ''}
             </div>
-            <h2 class="text-xl font-black text-white mt-0.5">${escapeHtml(teamName)}</h2>
+            <h2 class="text-xl font-black text-main mt-0.5">${escapeHtml(teamName)}</h2>
             <div class="grid grid-cols-4 gap-2 mt-3 text-center">
-              <div class="p-2 rounded-xl bg-slate-900"><div class="text-[10px] text-slate-400">평균평점</div><div class="text-sm font-black text-emerald-400">${avgRating}</div></div>
-              <div class="p-2 rounded-xl bg-slate-900"><div class="text-[10px] text-amber-400">월클</div><div class="text-sm font-black text-white">${squad.filter(p => p.tier_rank === 5).length}명</div></div>
-              <div class="p-2 rounded-xl bg-slate-900"><div class="text-[10px] text-purple-400">주요</div><div class="text-sm font-black text-white">${squad.filter(p => p.tier_rank === 4).length}명</div></div>
-              <div class="p-2 rounded-xl bg-slate-900"><div class="text-[10px] text-sky-400">주전</div><div class="text-sm font-black text-white">${squad.filter(p => p.tier_rank === 3).length}명</div></div>
+              <div class="p-2 rounded-xl surface-sub"><div class="text-[10px] text-sub">평균평점</div><div class="text-sm font-black text-accent">${avgRating}</div></div>
+              <div class="p-2 rounded-xl surface-sub"><div class="text-[10px] text-amber-soft">월클</div><div class="text-sm font-black text-main">${squad.filter(p => p.tier_rank === 5).length}명</div></div>
+              <div class="p-2 rounded-xl surface-sub"><div class="text-[10px] text-sub">주요</div><div class="text-sm font-black text-main">${squad.filter(p => p.tier_rank === 4).length}명</div></div>
+              <div class="p-2 rounded-xl surface-sub"><div class="text-[10px] text-accent2">주전</div><div class="text-sm font-black text-main">${squad.filter(p => p.tier_rank === 3).length}명</div></div>
             </div>
           </div>
           <div class="space-y-3">${groupedHtml}</div>
@@ -1147,7 +1395,7 @@
         el.innerHTML = `
           <div id="teamLeagueChips" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
           <input id="teamSearchInput" type="text" placeholder="팀명 검색 (예: 토트넘, 도르트문트, Arsenal...)"
-            class="w-full h-11 px-3.5 rounded-xl bg-[#111827] border border-slate-700/80 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400" />
+            class="w-full h-11 px-3.5 rounded-xl input-box text-sm" />
           <div id="teamGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
         `;
         const tInp = document.getElementById('teamSearchInput');
@@ -1155,7 +1403,7 @@
         tInp.addEventListener('input', () => { teamQuery = tInp.value; updateTeamGridOnly(); });
       }
       const lgWrap = document.getElementById('teamLeagueChips');
-      lgWrap.innerHTML = LEAGUES.map(l => `<button class="tm-lg-chip shrink-0 px-3.5 py-2 rounded-full text-xs font-bold ${teamLeague === l.code ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800/90 text-slate-300'}" data-lg="${l.code}">${l.label}</button>`).join('');
+      lgWrap.innerHTML = LEAGUES.map(l => `<button class="tm-lg-chip shrink-0 px-3.5 py-2 rounded-full text-xs font-bold ${teamLeague === l.code ? 'chip-active' : 'chip'}" data-lg="${l.code}">${l.label}</button>`).join('');
       lgWrap.querySelectorAll('.tm-lg-chip').forEach(b => b.addEventListener('click', () => { teamLeague = b.dataset.lg; renderTeamsTab(); }));
       updateTeamGridOnly();
     }
@@ -1179,21 +1427,21 @@
 
       const grid = document.getElementById('teamGrid');
       grid.innerHTML = teams.length ? teams.map(t => `
-        <button class="team-card surface rounded-2xl p-3.5 text-left hover:border-emerald-400/50 transition flex items-center justify-between" data-key="${escapeHtml(t.key)}">
+        <button class="team-card surface rounded-2xl p-3.5 text-left transition flex items-center justify-between" data-key="${escapeHtml(t.key)}">
           <div class="min-w-0 pr-2">
-            <div class="text-sm font-bold text-white truncate">${escapeHtml(t.team)}</div>
-            <div class="text-[11px] text-slate-400 mt-0.5">${escapeHtml(t.league)} · ${t.players.length}명 ${t.totalMv > 0 ? `· <span class="text-amber-300 font-semibold">${formatEur(t.totalMv)}</span>` : ''}</div>
+            <div class="text-sm font-bold text-main truncate">${escapeHtml(t.team)}</div>
+            <div class="text-[11px] text-sub mt-0.5">${escapeHtml(t.league)} · ${t.players.length}명 ${t.totalMv > 0 ? `· <span class="text-amber-soft font-semibold">${formatEur(t.totalMv)}</span>` : ''}</div>
             <div class="flex gap-1.5 mt-1.5 text-[10px] font-bold">
               ${t.wc > 0 ? `<span class="px-1.5 py-0.5 rounded tier-5">월클 ${t.wc}</span>` : ''}
               ${t.keyCnt > 0 ? `<span class="px-1.5 py-0.5 rounded tier-4">주요 ${t.keyCnt}</span>` : ''}
             </div>
           </div>
           <div class="text-right shrink-0">
-            <span class="px-2 py-0.5 rounded-lg text-xs font-black ${ratingBadge(t.avgR)}">${t.avgR.toFixed(2)}</span>
-            <div class="text-[10px] text-slate-500 mt-1">주전평균</div>
+            <span class="px-2 py-0.5 rounded-lg text-xs font-extrabold ${ratingBadge(t.avgR)}">${t.avgR.toFixed(2)}</span>
+            <div class="text-[10px] text-mute mt-1">주전평균</div>
           </div>
         </button>
-      `).join('') : '<div class="col-span-full surface rounded-2xl p-8 text-center text-xs text-slate-400">검색된 팀이 없습니다.</div>';
+      `).join('') : '<div class="col-span-full surface rounded-2xl p-8 text-center text-xs text-sub">검색된 팀이 없습니다.</div>';
       grid.querySelectorAll('.team-card').forEach(c => c.addEventListener('click', () => { history.pushState({ overlay: 'team' }, ''); selectedTeamKey = c.dataset.key; renderTeamsTab(); window.scrollTo({ top: 0 }); }));
     }
 
@@ -1207,24 +1455,24 @@
           <div class="grid grid-cols-2 gap-2.5">
             ${[0, 1].map(idx => {
               const p = cmpPlayers[idx];
-              if (!p) return `<div class="surface rounded-2xl p-4 border-dashed border-slate-700 text-center flex flex-col justify-center min-h-[88px]"><div class="text-xs font-bold text-slate-400">선수 ${idx + 1} 비어있음</div><div class="text-[10px] text-slate-500 mt-0.5">아래 검색 또는 카드 VS 버튼</div></div>`;
+              if (!p) return `<div class="surface rounded-2xl p-4 border-dashed text-center flex flex-col justify-center min-h-[88px]"><div class="text-xs font-bold text-sub">선수 ${idx + 1} 비어있음</div><div class="text-[10px] text-mute mt-0.5">아래 검색 또는 카드 VS 버튼</div></div>`;
               const nat = parseNationality(p.nationality);
-              return `<div class="rounded-2xl p-3 border ${idx === 0 ? 'bg-emerald-500/10 border-emerald-500/40' : 'bg-rose-500/10 border-rose-500/40'} relative"><button class="rm-cmp absolute top-2 right-2 w-6 h-6 rounded-full bg-slate-900/80 text-slate-400 text-[10px]" data-id="${escapeHtml(p.id)}">✕</button><div class="flex items-center gap-1.5"><span class="px-1.5 py-0.5 rounded text-[10px] font-bold tier-${p.tier_rank}">${escapeHtml(p.tier)}</span>${nat ? flagImgHtml(nat.iso, nat.label, 'sm') : ''}</div><div class="text-sm font-bold text-white truncate mt-1 pr-5">${escapeHtml(p.name)}</div><div class="text-[11px] text-slate-400 truncate">${escapeHtml(p.team)} · ${getPlayerPositions(p).primary} ${p.market_value_eur ? `· ${formatEur(p.market_value_eur)}` : ''}</div></div>`;
+              return `<div class="rounded-2xl p-3 relative ${idx === 0 ? 'badge-accent' : 'badge-rose'}"><button class="rm-cmp absolute top-2 right-2 w-6 h-6 rounded-full btn-icon text-[10px]" data-id="${escapeHtml(p.id)}">✕</button><div class="flex items-center gap-1.5"><span class="px-1.5 py-0.5 rounded text-[10px] font-bold tier-${p.tier_rank}">${escapeHtml(p.tier)}</span>${nat ? flagImgHtml(nat.iso, nat.label, 'sm') : ''}</div><div class="text-sm font-bold text-main truncate mt-1 pr-5">${escapeHtml(p.name)}</div><div class="text-[11px] text-sub truncate">${escapeHtml(p.team)} · ${getPlayerPositions(p).primary} ${p.market_value_eur ? `· ${formatEur(p.market_value_eur)}` : ''}</div></div>`;
             }).join('')}
           </div>
-          ${cmpPlayers.length < 2 ? `<div class="surface rounded-2xl p-3 space-y-2"><input id="cmpQuickSearch" type="text" value="${escapeHtml(comparePickerQuery)}" placeholder="비교할 선수 이름·팀 검색해 바로 추가..." class="w-full h-10 px-3 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-emerald-400" /><div id="cmpQuickResults" class="divide-y divide-slate-800"></div></div>` : ''}
+          ${cmpPlayers.length < 2 ? `<div class="surface rounded-2xl p-3 space-y-2"><input id="cmpQuickSearch" type="text" value="${escapeHtml(comparePickerQuery)}" placeholder="비교할 선수 이름·팀 검색해 바로 추가..." class="w-full h-10 px-3 rounded-xl input-box text-xs" /><div id="cmpQuickResults" class="divide-y divide-[var(--border)]"></div></div>` : ''}
           ${cmpPlayers.length === 2 ? buildComparisonView(cmpPlayers[0], cmpPlayers[1]) : ''}
         `;
       } else {
         bodyHtml = starPlayers.length
-          ? `<div class="space-y-3">${starPlayers.map(p => `<div class="surface rounded-2xl p-3 space-y-2">${playerCardHtml(p, { showActions: true }).replace('surface rounded-2xl p-3.5', 'p-0.5')}<div class="pt-1 border-t border-slate-800"><input type="text" class="note-input w-full px-3 py-2 rounded-xl bg-slate-900/90 border border-slate-800 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-emerald-400" data-id="${escapeHtml(p.id)}" value="${escapeHtml(playerNotes[p.id] || '')}" placeholder="📝 한줄 스카우팅 메모 입력 (자동 저장)..." /></div></div>`).join('')}</div>`
-          : `<div class="surface rounded-2xl p-10 text-center text-xs text-slate-400">아직 찜(★)한 선수가 없습니다.</div>`;
+          ? `<div class="space-y-3">${starPlayers.map(p => `<div class="surface rounded-2xl p-3 space-y-2">${playerCardHtml(p, { showActions: true }).replace('surface rounded-2xl p-3.5', 'p-0.5')}<div class="pt-1 border-t border-theme"><input type="text" class="note-input w-full px-3 py-2 rounded-xl input-box text-xs" data-id="${escapeHtml(p.id)}" value="${escapeHtml(playerNotes[p.id] || '')}" placeholder="📝 한줄 스카우팅 메모 입력 (자동 저장)..." /></div></div>`).join('')}</div>`
+          : `<div class="surface rounded-2xl p-10 text-center text-xs text-sub">아직 찜(★)한 선수가 없습니다.</div>`;
       }
 
       el.innerHTML = `
-        <div class="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-[#111827] border border-slate-800">
-          <button id="subCmpBtn" class="py-2.5 rounded-xl text-xs font-extrabold transition ${scoutSubTab === 'compare' ? 'bg-emerald-500 text-slate-950' : 'text-slate-400'}">⚔️ 1:1 비교 (${cmpPlayers.length}/2)</button>
-          <button id="subStarBtn" class="py-2.5 rounded-xl text-xs font-extrabold transition ${scoutSubTab === 'stars' ? 'bg-emerald-500 text-slate-950' : 'text-slate-400'}">⭐ 찜 목록 (${starPlayers.length})</button>
+        <div class="grid grid-cols-2 gap-2 p-1 rounded-2xl surface">
+          <button id="subCmpBtn" class="py-2.5 rounded-xl text-xs font-extrabold transition ${scoutSubTab === 'compare' ? 'chip-active' : 'text-sub'}">⚔️ 1:1 비교 (${cmpPlayers.length}/2)</button>
+          <button id="subStarBtn" class="py-2.5 rounded-xl text-xs font-extrabold transition ${scoutSubTab === 'stars' ? 'chip-active' : 'text-sub'}">⭐ 찜 목록 (${starPlayers.length})</button>
         </div>
         ${bodyHtml}
       `;
@@ -1241,7 +1489,7 @@
           const matches = comparePickerQuery.trim() ? allPlayers.filter(p => matchesQuery(p, expandSearchQuery(comparePickerQuery))).slice(0, 6) : [];
           resEl.innerHTML = matches.map(p => {
             const nat = parseNationality(p.nationality);
-            return `<button class="quick-add-cmp w-full py-2 px-1 flex items-center justify-between text-left hover:bg-slate-800/60 rounded-lg" data-id="${escapeHtml(p.id)}"><div class="flex items-center gap-2 min-w-0">${nat ? flagImgHtml(nat.iso, nat.label, 'sm') : ''}<div class="min-w-0"><div class="text-xs font-bold text-white truncate">${escapeHtml(p.name)}</div><div class="text-[10px] text-slate-400 truncate">${escapeHtml(p.team)} · ${getPlayerPositions(p).primary} ${p.market_value_eur ? `· ${formatEur(p.market_value_eur)}` : ''}</div></div></div><span class="px-2 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 text-[10px] font-bold shrink-0">+ 추가</span></button>`;
+            return `<button class="quick-add-cmp w-full py-2 px-1 flex items-center justify-between text-left rounded-lg" data-id="${escapeHtml(p.id)}"><div class="flex items-center gap-2 min-w-0">${nat ? flagImgHtml(nat.iso, nat.label, 'sm') : ''}<div class="min-w-0"><div class="text-xs font-bold text-main truncate">${escapeHtml(p.name)}</div><div class="text-[10px] text-sub truncate">${escapeHtml(p.team)} · ${getPlayerPositions(p).primary} ${p.market_value_eur ? `· ${formatEur(p.market_value_eur)}` : ''}</div></div></div><span class="px-2 py-1 rounded-lg badge-accent text-[10px] font-bold shrink-0">+ 추가</span></button>`;
           }).join('');
           resEl.querySelectorAll('.quick-add-cmp').forEach(b => b.addEventListener('click', () => { comparePickerQuery = ''; toggleCompare(b.dataset.id); renderScoutTab(); }));
         };
@@ -1266,50 +1514,36 @@
       };
 
       const rows = [
-        ...(hasMarketValue ? [[
-          'TM 예상가치',
-          a.market_value_eur || 0,
-          b.market_value_eur || 0,
-          formatEur(a.market_value_eur) || '-',
-          formatEur(b.market_value_eur) || '-'
-        ]] : []),
+        ...(hasMarketValue ? [['TM 예상가치', a.market_value_eur || 0, b.market_value_eur || 0, formatEur(a.market_value_eur) || '-', formatEur(b.market_value_eur) || '-']] : []),
         ['종합 백분위', a.overall_percentile, b.overall_percentile, a.overall_percentile.toFixed(1), b.overall_percentile.toFixed(1)],
         ['시즌 평점', a.sofascore_rating || 0, b.sofascore_rating || 0, (a.sofascore_rating || 0).toFixed(2), (b.sofascore_rating || 0).toFixed(2)],
         ['출전 시간', a.minutes || 0, b.minutes || 0, `${(a.minutes || 0).toLocaleString()}분`, `${(b.minutes || 0).toLocaleString()}분`],
         ...(bothGK ? [
-          makeStatRow('선방', 'saves'),
-          makeStatRow('선방률', 'save_pct', '%'),
-          makeStatRow('방어기대 (GP)', 'goals_prevented'),
-          makeStatRow('클린시트', 'clean_sheets'),
-          makeStatRow('공중볼 처리', 'high_claims'),
-          makeStatRow('패스 성공률', 'pass_acc_pct', '%'),
+          makeStatRow('선방', 'saves'), makeStatRow('선방률', 'save_pct', '%'),
+          makeStatRow('방어기대 (GP)', 'goals_prevented'), makeStatRow('클린시트', 'clean_sheets'),
+          makeStatRow('공중볼 처리', 'high_claims'), makeStatRow('패스 성공률', 'pass_acc_pct', '%'),
         ] : [
-          makeStatRow('득점', 'goals'),
-          makeStatRow('도움', 'assists'),
-          makeStatRow('기대득점 (npxG)', 'npxG'),
-          makeStatRow('기대도움 (xA)', 'xA'),
-          makeStatRow('키패스', 'key_passes'),
-          makeStatRow('패스 성공', 'accurate_passes'),
-          makeStatRow('패스 성공률', 'pass_acc_pct', '%'),
-          makeStatRow('드리블 성공', 'dribbles_won'),
-          makeStatRow('태클+인터셉트', 'tkl_int'),
-          makeStatRow('공중볼 승률', 'aerial_won_pct', '%'),
+          makeStatRow('득점', 'goals'), makeStatRow('도움', 'assists'),
+          makeStatRow('기대득점 (npxG)', 'npxG'), makeStatRow('기대도움 (xA)', 'xA'),
+          makeStatRow('키패스', 'key_passes'), makeStatRow('패스 성공', 'accurate_passes'),
+          makeStatRow('패스 성공률', 'pass_acc_pct', '%'), makeStatRow('드리블 성공', 'dribbles_won'),
+          makeStatRow('태클+인터셉트', 'tkl_int'), makeStatRow('공중볼 승률', 'aerial_won_pct', '%'),
         ]),
       ];
 
       return `
-        <div class="surface rounded-2xl p-4">${sameRadar ? '<div class="max-w-[300px] mx-auto"><canvas id="compareRadarCanvas" height="250"></canvas></div>' : '<div class="py-6 text-center text-xs text-slate-400">필드 플레이어와 골키퍼는 아래 지표 막대로 비교합니다.</div>'}</div>
+        <div class="surface rounded-2xl p-4">${sameRadar ? '<div class="max-w-[300px] mx-auto"><canvas id="compareRadarCanvas" height="250"></canvas></div>' : '<div class="py-6 text-center text-xs text-sub">필드 플레이어와 골키퍼는 아래 지표 막대로 비교합니다.</div>'}</div>
         <div class="surface rounded-2xl p-4 space-y-3">
-          <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-800">
+          <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-theme">
             <div class="min-w-0">
-              <div class="text-sm font-extrabold text-white">시즌 성적 비교</div>
-              <div class="text-[11px] text-slate-400 mt-0.5 truncate">${statMode === 'total' ? '시즌 합계 기준' : '90분당 평균 기준'}</div>
+              <div class="text-sm font-extrabold text-main">시즌 성적 비교</div>
+              <div class="text-[11px] text-sub mt-0.5 truncate">${statMode === 'total' ? '시즌 합계 기준' : '90분당 평균 기준'}</div>
             </div>
             ${statTogglePillsHtml('cmp')}
           </div>
           ${rows.map(([label, rawA, rawB, dispA, dispB]) => {
             const na = Math.max(0, Number(rawA) || 0), nb = Math.max(0, Number(rawB) || 0), maxV = Math.max(na, nb, 0.001);
-            return `<div><div class="flex items-center justify-between text-xs mb-1"><span class="font-extrabold ${na > nb ? 'text-emerald-400' : 'text-slate-300'}">${dispA}</span><span class="text-[11px] text-slate-400">${label}</span><span class="font-extrabold ${nb > na ? 'text-rose-400' : 'text-slate-300'}">${dispB}</span></div><div class="grid grid-cols-2 gap-1.5"><div class="h-1.5 rounded-full bg-slate-800 overflow-hidden flex justify-end"><div class="h-full rounded-full ${na >= nb ? 'bg-emerald-500' : 'bg-emerald-500/40'}" style="width:${Math.round((na/maxV)*100)}%"></div></div><div class="h-1.5 rounded-full bg-slate-800 overflow-hidden"><div class="h-full rounded-full ${nb >= na ? 'bg-rose-500' : 'bg-rose-500/40'}" style="width:${Math.round((nb/maxV)*100)}%"></div></div></div></div>`;
+            return `<div><div class="flex items-center justify-between text-xs mb-1"><span class="font-extrabold ${na > nb ? 'text-accent' : 'text-sub'}">${dispA}</span><span class="text-[11px] text-mute">${label}</span><span class="font-extrabold ${nb > na ? 'text-rose-soft' : 'text-sub'}">${dispB}</span></div><div class="grid grid-cols-2 gap-1.5"><div class="h-1.5 rounded-full overflow-hidden flex justify-end" style="background:var(--bg-sub)"><div class="h-full rounded-full" style="width:${Math.round((na/maxV)*100)}%; background:var(--accent); opacity:${na >= nb ? 1 : 0.4}"></div></div><div class="h-1.5 rounded-full overflow-hidden" style="background:var(--bg-sub)"><div class="h-full rounded-full" style="width:${Math.round((nb/maxV)*100)}%; background:var(--rose-fg); opacity:${nb >= na ? 1 : 0.4}"></div></div></div></div>`;
           }).join('')}
         </div>
       `;
@@ -1319,13 +1553,14 @@
       const canvas = document.getElementById('compareRadarCanvas'); if (!canvas) return;
       if (compareChart) compareChart.destroy();
       const labels = Object.keys(a.radar || {});
+      const cc = getChartColors();
       compareChart = new Chart(canvas, {
         type: 'radar',
         data: { labels, datasets: [
-          { label: a.name, data: labels.map(k => a.radar[k]), backgroundColor: 'rgba(16,185,129,0.22)', borderColor: '#10b981', borderWidth: 2, pointRadius: 2.5 },
-          { label: b.name, data: labels.map(k => b.radar[k]), backgroundColor: 'rgba(244,63,94,0.22)', borderColor: '#f43f5e', borderWidth: 2, pointRadius: 2.5 },
+          { label: a.name, data: labels.map(k => a.radar[k]), backgroundColor: cc.aFill, borderColor: cc.aBorder, borderWidth: 2, pointRadius: 2.5 },
+          { label: b.name, data: labels.map(k => b.radar[k]), backgroundColor: cc.bFill, borderColor: cc.bBorder, borderWidth: 2, pointRadius: 2.5 },
         ]},
-        options: { responsive: true, scales: { r: { min: 0, max: 100, ticks: { display: false, stepSize: 25 }, grid: { color: 'rgba(148,163,184,0.16)' }, angleLines: { color: 'rgba(148,163,184,0.16)' }, pointLabels: { color: '#cbd5e1', font: { size: 11, weight: '700' } } } }, plugins: { legend: { labels: { color: '#e2e8f0', boxWidth: 10, font: { size: 11 } } } } }
+        options: { responsive: true, scales: { r: { min: 0, max: 100, ticks: { display: false, stepSize: 25 }, grid: { color: cc.grid }, angleLines: { color: cc.grid }, pointLabels: { color: cc.label, font: { size: 11, weight: '700' } } } }, plugins: { legend: { labels: { color: cc.label, boxWidth: 10, font: { size: 11 } } } } }
       });
     }
 
@@ -1348,9 +1583,7 @@
         .filter(x => {
           if (x.id === p.id || x.position_group !== p.position_group || (x.minutes || 0) < 270) return false;
           if (isBigClub(x.team) || (x.age != null && x.age > 26)) return false;
-          if (hasMarketValue && targetMv && x.market_value_eur) {
-            return x.market_value_eur <= Math.min(targetMv * 0.7, 25_000_000);
-          }
+          if (hasMarketValue && targetMv && x.market_value_eur) return x.market_value_eur <= Math.min(targetMv * 0.7, 25_000_000);
           return x.tier_rank < p.tier_rank;
         })
         .map(x => { const vB = keys.map(k => Number(x.radar?.[k] || 0)), nB = Math.hypot(...vB) || 1; return { player: x, sim: (vA.reduce((s, v, i) => s + v * vB[i], 0) / (nA * nB)) * 100 }; })
@@ -1374,8 +1607,8 @@
       const isStar = starredIds.has(p.id), isCmp = compareIds.includes(p.id);
       document.getElementById('detailTopTitle').textContent = p.name;
       document.getElementById('detailTopActions').innerHTML = `
-        <button id="dtStarBtn" class="h-9 px-3 rounded-xl text-xs font-bold ${isStar ? 'bg-amber-400/20 text-amber-300 border border-amber-400/40' : 'bg-slate-800 text-slate-300'}">${isStar ? '★ 찜됨' : '☆ 찜'}</button>
-        <button id="dtCmpBtn" class="h-9 px-3 rounded-xl text-xs font-bold ${isCmp ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800 text-slate-300'}">${isCmp ? 'VS 선택됨' : '+ 비교'}</button>
+        <button id="dtStarBtn" class="h-9 px-3 rounded-xl text-xs font-bold ${isStar ? 'badge-amber' : 'btn-icon'}">${isStar ? '★ 찜됨' : '☆ 찜'}</button>
+        <button id="dtCmpBtn" class="h-9 px-3 rounded-xl text-xs font-bold ${isCmp ? 'chip-active' : 'btn-icon'}">${isCmp ? 'VS 선택됨' : '+ 비교'}</button>
       `;
       document.getElementById('dtStarBtn').addEventListener('click', () => { toggleStar(p.id); renderDetailSheet(); });
       document.getElementById('dtCmpBtn').addEventListener('click', () => { toggleCompare(p.id); renderDetailSheet(); });
@@ -1388,20 +1621,14 @@
       if (detailSubTab === 'overview') {
         const summaryCards = p.position_group === 'GK'
           ? [
-              ['선방', formatStatDisplay(p, 'saves') ?? '0'],
-              ['선방률', `${formatStatDisplay(p, 'save_pct') ?? '0.0'}%`],
-              ['클린시트', formatStatDisplay(p, 'clean_sheets') ?? '0'],
-              ['실점', formatStatDisplay(p, 'goals_conceded') ?? '0'],
-              ['방어기대(GP)', formatStatDisplay(p, 'goals_prevented') ?? '0.00'],
-              ['공중볼 처리', formatStatDisplay(p, 'high_claims') ?? '0'],
+              ['선방', formatStatDisplay(p, 'saves') ?? '0'], ['선방률', `${formatStatDisplay(p, 'save_pct') ?? '0.0'}%`],
+              ['클린시트', formatStatDisplay(p, 'clean_sheets') ?? '0'], ['실점', formatStatDisplay(p, 'goals_conceded') ?? '0'],
+              ['방어기대(GP)', formatStatDisplay(p, 'goals_prevented') ?? '0.00'], ['공중볼 처리', formatStatDisplay(p, 'high_claims') ?? '0'],
             ]
           : [
-              ['득점', formatStatDisplay(p, 'goals') ?? '0'],
-              ['도움', formatStatDisplay(p, 'assists') ?? '0'],
-              ['npxG', formatStatDisplay(p, 'npxG') ?? '0.00'],
-              ['xA', formatStatDisplay(p, 'xA') ?? '0.00'],
-              ['키패스', formatStatDisplay(p, 'key_passes') ?? '0'],
-              ['드리블 성공', formatStatDisplay(p, 'dribbles_won') ?? '0'],
+              ['득점', formatStatDisplay(p, 'goals') ?? '0'], ['도움', formatStatDisplay(p, 'assists') ?? '0'],
+              ['npxG', formatStatDisplay(p, 'npxG') ?? '0.00'], ['xA', formatStatDisplay(p, 'xA') ?? '0.00'],
+              ['키패스', formatStatDisplay(p, 'key_passes') ?? '0'], ['드리블 성공', formatStatDisplay(p, 'dribbles_won') ?? '0'],
             ];
 
         tabContentHtml = `
@@ -1410,23 +1637,23 @@
           <div class="surface rounded-2xl p-3.5 space-y-3">
             <div class="flex items-center justify-between gap-2">
               <div>
-                <div class="text-sm font-extrabold text-white">시즌 성적</div>
-                <div class="text-xs text-slate-400 mt-0.5">출전 시간: ${(p.minutes || 0).toLocaleString()}분 · ${p.appearances || 0}경기</div>
+                <div class="text-sm font-extrabold text-main">시즌 성적</div>
+                <div class="text-xs text-sub mt-0.5">출전 시간: ${(p.minutes || 0).toLocaleString()}분 · ${p.appearances || 0}경기</div>
               </div>
               ${statTogglePillsHtml('ov')}
             </div>
             <div class="grid grid-cols-3 gap-2">
               ${summaryCards.map(([l, v]) => `
-                <div class="rounded-xl bg-slate-900/90 border border-slate-800/80 p-2.5 text-center">
-                  <div class="text-[10px] text-slate-400">${l}</div>
-                  <div class="text-base font-black text-white mt-0.5">${v}</div>
+                <div class="rounded-xl surface-sub p-2.5 text-center">
+                  <div class="text-[10px] text-sub">${l}</div>
+                  <div class="text-base font-black text-main mt-0.5">${v}</div>
                 </div>
               `).join('')}
             </div>
           </div>
 
-          ${(strengths.length || weaknesses.length) ? `<div class="surface rounded-2xl p-3.5 space-y-2.5">${strengths.length ? `<div><div class="text-[11px] font-bold text-emerald-400 mb-1.5">✅ 핵심 강점</div><div class="flex flex-wrap gap-1.5">${strengths.map(s => `<span class="px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-semibold">${s.label} (${s.pct})</span>`).join('')}</div></div>` : ''}${weaknesses.length ? `<div><div class="text-[11px] font-bold text-orange-400 mb-1.5">⚠️ 보완 포인트</div><div class="flex flex-wrap gap-1.5">${weaknesses.map(w => `<span class="px-2.5 py-1 rounded-full bg-orange-500/15 border border-orange-500/30 text-orange-300 text-xs font-semibold">${w.label} (${w.pct})</span>`).join('')}</div></div>` : ''}</div>` : ''}
-          <div class="surface rounded-2xl p-4"><div class="flex items-center justify-between mb-2"><h3 class="text-xs font-bold text-slate-200">포지션 역량 레이더</h3><span class="text-[10px] text-slate-400">점선 = 포지션 평균(50)</span></div><div class="max-w-[300px] mx-auto"><canvas id="detailRadarCanvas" height="250"></canvas></div></div>
+          ${(strengths.length || weaknesses.length) ? `<div class="surface rounded-2xl p-3.5 space-y-2.5">${strengths.length ? `<div><div class="text-[11px] font-bold text-accent mb-1.5">✅ 핵심 강점</div><div class="flex flex-wrap gap-1.5">${strengths.map(s => `<span class="px-2.5 py-1 rounded-full badge-accent text-xs font-semibold">${s.label} (${s.pct})</span>`).join('')}</div></div>` : ''}${weaknesses.length ? `<div><div class="text-[11px] font-bold text-rose-soft mb-1.5">⚠️ 보완 포인트</div><div class="flex flex-wrap gap-1.5">${weaknesses.map(w => `<span class="px-2.5 py-1 rounded-full badge-rose text-xs font-semibold">${w.label} (${w.pct})</span>`).join('')}</div></div>` : ''}</div>` : ''}
+          <div class="surface rounded-2xl p-4"><div class="flex items-center justify-between mb-2"><h3 class="text-xs font-bold text-main">포지션 역량 레이더</h3><span class="text-[10px] text-mute">점선 = 포지션 평균(50)</span></div><div class="max-w-[300px] mx-auto"><canvas id="detailRadarCanvas" height="250"></canvas></div></div>
         `;
       } else if (detailSubTab === 'stats') {
         const sections = p.position_group === 'GK' ? GK_SECTIONS : OUTFIELD_SECTIONS;
@@ -1434,22 +1661,22 @@
         tabContentHtml = `
           <div class="surface rounded-2xl p-3.5 flex items-center justify-between gap-2">
             <div>
-              <div class="text-sm font-extrabold text-white">시즌 성적</div>
-              <div class="text-xs text-slate-400 mt-0.5">출전 시간: ${(p.minutes || 0).toLocaleString()}분 · ${p.appearances || 0}경기</div>
+              <div class="text-sm font-extrabold text-main">시즌 성적</div>
+              <div class="text-xs text-sub mt-0.5">출전 시간: ${(p.minutes || 0).toLocaleString()}분 · ${p.appearances || 0}경기</div>
             </div>
             ${statTogglePillsHtml('dt')}
           </div>
-          <div class="text-[11px] text-slate-500 px-1 flex items-center justify-between">
-            <span>현재 표시: <strong class="text-slate-200">${statMode === 'total' ? '시즌 합계' : '90분당 평균'}</strong></span>
+          <div class="text-[11px] text-mute px-1 flex items-center justify-between">
+            <span>현재 표시: <strong class="text-main">${statMode === 'total' ? '시즌 합계' : '90분당 평균'}</strong></span>
             <span>백분위 막대는 90분당 효율 기준</span>
           </div>
           <div class="space-y-3">
-            ${sections.map(sec => `<div class="surface rounded-2xl p-4"><div class="text-sm font-bold text-white mb-2">${sec.icon} ${sec.title}</div>${sec.items.map(item => {
+            ${sections.map(sec => `<div class="surface rounded-2xl p-4"><div class="text-sm font-bold text-main mb-2">${sec.icon} ${sec.title}</div>${sec.items.map(item => {
               const dispVal = formatStatDisplay(p, item.key, statMode);
               if (dispVal === null) return '';
               const pct = (item.hasPct && pcts[item.key] !== undefined) ? Math.round(pcts[item.key]) : null;
               const topPct = pct !== null ? Math.max(1, 100 - pct) : null;
-              return `<div class="py-2 border-b border-slate-800/70 last:border-0"><div class="flex items-center justify-between text-xs mb-1"><span class="text-slate-300">${item.label}</span><div class="flex items-center gap-2"><span class="font-bold text-white text-sm">${dispVal}${item.unit}</span>${pct !== null ? `<span class="text-[11px] font-bold w-12 text-right ${pctTextCls(pct)}">상위 ${topPct}%</span>` : '<span class="w-12"></span>'}</div></div>${pct !== null ? `<div class="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden"><div class="h-full rounded-full ${pctBarCls(pct)}" style="width:${Math.max(3, pct)}%"></div></div>` : ''}</div>`;
+              return `<div class="py-2 border-b border-theme last:border-0"><div class="flex items-center justify-between text-xs mb-1"><span class="text-sub">${item.label}</span><div class="flex items-center gap-2"><span class="font-bold text-main text-sm">${dispVal}${item.unit}</span>${pct !== null ? `<span class="text-[11px] font-bold w-12 text-right ${pctTextCls(pct)}">상위 ${topPct}%</span>` : '<span class="w-12"></span>'}</div></div>${pct !== null ? `<div class="w-full h-1.5 rounded-full overflow-hidden" style="background:var(--bg-sub)"><div class="h-full rounded-full" style="width:${Math.max(3, pct)}%; background:${pctBarColor(pct)}"></div></div>` : ''}</div>`;
             }).join('')}</div>`).join('')}
           </div>
         `;
@@ -1457,8 +1684,8 @@
         const sims = (p.similar_players || []).map(s => ({ sim: s.similarity, player: allPlayers.find(x => x.name === s.name && x.team === s.team) })).filter(x => x.player);
         const budgetAlts = findBudgetAlternatives(p);
         tabContentHtml = `
-          <div class="space-y-2.5"><h3 class="text-sm font-extrabold text-white">🧬 플레이 스타일 유사 선수 TOP 3</h3>${sims.length ? sims.map(x => playerCardHtml(x.player, { rightMetric: { val: `${x.sim}%`, label: '유사도' }, showActions: false })).join('') : '<div class="surface rounded-2xl p-5 text-center text-xs text-slate-400">유사 선수 정보가 없습니다.</div>'}</div>
-          <div class="space-y-2.5 pt-2"><div><h3 class="text-sm font-extrabold text-white">💰 가성비 대체자 추천</h3><p class="text-[11px] text-slate-400">빅클럽·27세+ 제외 · 스타일이 유사하면서 몸값이 더 저렴한 영입 후보</p></div>${budgetAlts.length ? budgetAlts.map(x => playerCardHtml(x.player, { rightMetric: { val: `${x.sim.toFixed(1)}%`, label: '유사도' }, showActions: false })).join('') : '<div class="surface rounded-2xl p-5 text-center text-xs text-slate-400">추천 대체자가 없습니다.</div>'}</div>
+          <div class="space-y-2.5"><h3 class="text-sm font-extrabold text-main">🧬 플레이 스타일 유사 선수 TOP 3</h3>${sims.length ? sims.map(x => playerCardHtml(x.player, { rightMetric: { val: `${x.sim}%`, label: '유사도' }, showActions: false })).join('') : '<div class="surface rounded-2xl p-5 text-center text-xs text-sub">유사 선수 정보가 없습니다.</div>'}</div>
+          <div class="space-y-2.5 pt-2"><div><h3 class="text-sm font-extrabold text-main">💰 가성비 대체자 추천</h3><p class="text-[11px] text-sub">빅클럽·27세+ 제외 · 스타일이 유사하면서 몸값이 더 저렴한 영입 후보</p></div>${budgetAlts.length ? budgetAlts.map(x => playerCardHtml(x.player, { rightMetric: { val: `${x.sim.toFixed(1)}%`, label: '유사도' }, showActions: false })).join('') : '<div class="surface rounded-2xl p-5 text-center text-xs text-sub">추천 대체자가 없습니다.</div>'}</div>
         `;
       }
 
@@ -1469,33 +1696,33 @@
             <div class="flex items-start justify-between gap-3">
               <div class="min-w-0">
                 <div class="flex items-center gap-1.5 flex-wrap">
-                  <span class="px-2 py-0.5 rounded-md text-[11px] font-extrabold tier-${p.tier_rank}">${escapeHtml(p.tier)}</span>
-                  ${gemTag ? `<span class="px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-500/35 text-[11px] font-extrabold">${gemTag}</span>` : ''}
-                  <span class="text-xs text-slate-400">${escapeHtml(p.league)}</span>
+                  <span class="px-2 py-0.5 rounded-md text-[11px] font-bold tier-${p.tier_rank}">${escapeHtml(p.tier)}</span>
+                  ${gemTag ? `<span class="px-2 py-0.5 rounded-md badge-accent text-[11px] font-bold">${gemTag}</span>` : ''}
+                  <span class="text-xs text-sub">${escapeHtml(p.league)}</span>
                 </div>
-                <h2 class="text-2xl font-black text-white mt-1.5 leading-tight">${escapeHtml(p.name)}</h2>
-                <div class="flex items-center flex-wrap gap-x-2 gap-y-1 text-xs text-slate-300 mt-1">
-                  <span>${escapeHtml(p.team)}</span>
-                  ${natHtml ? `<span class="text-slate-600">·</span>${natHtml}` : ''}
-                  <span class="text-slate-600">·</span>
-                  <span class="text-slate-400">출전 ${p.minutes_ratio ?? 0}%</span>
+                <h2 class="text-2xl font-black text-main mt-1.5 leading-tight">${escapeHtml(p.name)}</h2>
+                <div class="flex items-center flex-wrap gap-x-2 gap-y-1 text-xs text-sub mt-1">
+                  <span class="font-medium text-main">${escapeHtml(p.team)}</span>
+                  ${natHtml ? `<span class="text-mute">·</span>${natHtml}` : ''}
+                  <span class="text-mute">·</span>
+                  <span>출전 ${p.minutes_ratio ?? 0}%</span>
                 </div>
               </div>
               <div class="flex flex-col items-end gap-1.5 shrink-0">
-                <span class="px-2.5 py-1 rounded-xl text-base font-black ${ratingBadge(p.sofascore_rating)}">${(p.sofascore_rating || 0).toFixed(2)}</span>
+                <span class="px-2.5 py-1 rounded-xl text-base font-extrabold ${ratingBadge(p.sofascore_rating)}">${(p.sofascore_rating || 0).toFixed(2)}</span>
                 <span class="text-xs font-extrabold ${pctTextCls(p.overall_percentile)}">백분위 ${p.overall_percentile.toFixed(1)}</span>
               </div>
             </div>
-            <div class="flex flex-wrap gap-1.5 mt-3 pt-3 border-t border-slate-800">
-              <span class="px-2.5 py-1 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-indigo-200 text-[11px] font-bold">${escapeHtml(p.primary_archetype)}</span>
-              ${p.secondary_archetype ? `<span class="px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 text-[11px]">+ ${escapeHtml(p.secondary_archetype)}</span>` : ''}
+            <div class="flex flex-wrap gap-1.5 mt-3 pt-3 border-t border-theme">
+              <span class="px-2.5 py-1 rounded-full badge-indigo text-[11px] font-bold">${escapeHtml(p.primary_archetype)}</span>
+              ${p.secondary_archetype ? `<span class="px-2.5 py-1 rounded-full surface-sub text-sub text-[11px]">+ ${escapeHtml(p.secondary_archetype)}</span>` : ''}
             </div>
-            ${p.sample_note ? `<div class="mt-2.5 text-[11px] text-amber-300">※ ${escapeHtml(p.sample_note)}</div>` : ''}
+            ${p.sample_note ? `<div class="mt-2.5 text-[11px] text-amber-soft">※ ${escapeHtml(p.sample_note)}</div>` : ''}
           </div>
-          <div class="grid grid-cols-3 gap-1.5 p-1 rounded-2xl bg-[#111827] border border-slate-800">
-            <button data-dt="overview" class="dt-tab py-2.5 rounded-xl text-xs font-extrabold ${detailSubTab === 'overview' ? 'bg-emerald-500 text-slate-950' : 'text-slate-400'}">개요·피치</button>
-            <button data-dt="stats" class="dt-tab py-2.5 rounded-xl text-xs font-extrabold ${detailSubTab === 'stats' ? 'bg-emerald-500 text-slate-950' : 'text-slate-400'}">세부 스탯</button>
-            <button data-dt="similar" class="dt-tab py-2.5 rounded-xl text-xs font-extrabold ${detailSubTab === 'similar' ? 'bg-emerald-500 text-slate-950' : 'text-slate-400'}">유사·대체자</button>
+          <div class="grid grid-cols-3 gap-1.5 p-1 rounded-2xl surface">
+            <button data-dt="overview" class="dt-tab py-2.5 rounded-xl text-xs font-extrabold ${detailSubTab === 'overview' ? 'chip-active' : 'text-sub'}">개요·피치</button>
+            <button data-dt="stats" class="dt-tab py-2.5 rounded-xl text-xs font-extrabold ${detailSubTab === 'stats' ? 'chip-active' : 'text-sub'}">세부 스탯</button>
+            <button data-dt="similar" class="dt-tab py-2.5 rounded-xl text-xs font-extrabold ${detailSubTab === 'similar' ? 'chip-active' : 'text-sub'}">유사·대체자</button>
           </div>
           ${tabContentHtml}
         </div>
@@ -1512,18 +1739,20 @@
         if (canvas) {
           if (detailChart) detailChart.destroy();
           const labels = Object.keys(p.radar || {}), values = Object.values(p.radar || {});
+          const cc = getChartColors();
           detailChart = new Chart(canvas, {
             type: 'radar',
             data: { labels, datasets: [
-              { label: p.name, data: values, backgroundColor: 'rgba(16, 185, 129, 0.25)', borderColor: '#10b981', borderWidth: 2.5, pointBackgroundColor: '#10b981', pointRadius: 3 },
-              { label: '포지션 평균', data: labels.map(() => 50), backgroundColor: 'transparent', borderColor: 'rgba(148, 163, 184, 0.5)', borderDash: [4, 4], borderWidth: 1.5, pointRadius: 0 }
+              { label: p.name, data: values, backgroundColor: cc.aFill, borderColor: cc.aBorder, borderWidth: 2.5, pointBackgroundColor: cc.aBorder, pointRadius: 3 },
+              { label: '포지션 평균', data: labels.map(() => 50), backgroundColor: 'transparent', borderColor: cc.avgLine, borderDash: [4, 4], borderWidth: 1.5, pointRadius: 0 }
             ]},
-            options: { responsive: true, scales: { r: { min: 0, max: 100, ticks: { display: false, stepSize: 25 }, grid: { color: 'rgba(148,163,184,0.16)' }, angleLines: { color: 'rgba(148,163,184,0.16)' }, pointLabels: { color: '#e2e8f0', font: { size: 11, weight: '700' } } } }, plugins: { legend: { display: false } } }
+            options: { responsive: true, scales: { r: { min: 0, max: 100, ticks: { display: false, stepSize: 25 }, grid: { color: cc.grid }, angleLines: { color: cc.grid }, pointLabels: { color: cc.label, font: { size: 11, weight: '700' } } } }, plugins: { legend: { display: false } } }
           });
         }
       }
     }
 
+    document.getElementById('themeToggleBtn').addEventListener('click', () => applyTheme(currentTheme === 'light' ? 'dark' : 'light', { notify: true }));
     document.querySelectorAll('.season-btn').forEach(btn => btn.addEventListener('click', () => loadSeason(btn.dataset.season)));
     document.querySelectorAll('.nav-btn').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
     document.getElementById('logoHomeBtn').addEventListener('click', () => switchTab('home'));
@@ -1562,6 +1791,7 @@
     window.addEventListener('dragover', (e) => e.preventDefault());
     window.addEventListener('drop', (e) => { e.preventDefault(); dragCnt = 0; overlay.classList.add('hidden'); overlay.classList.remove('flex'); if (e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]); });
 
+    applyTheme(currentTheme);
     (async () => {
       const ok26 = await loadSeason('2627', { silentFallback: true });
       if (!ok26) await loadSeason('2526', { silentFallback: true });
