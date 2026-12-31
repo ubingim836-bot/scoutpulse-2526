@@ -10,11 +10,13 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <title>ScoutPulse — 유럽 9대 리그 · UEFA 유럽대항전 스카우트</title>
+  <link id="font-css-pretendard" rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
     :root {
       --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --font-main: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
       --bg-app: #121519; --bg-surface: #1b1f25; --bg-sub: #232931; --bg-hover: #2b323c;
       --bg-glass: rgba(18, 21, 25, 0.93); --border: rgba(255, 255, 255, 0.08); --border-strong: rgba(255, 255, 255, 0.14);
       --text-main: #e6e9ee; --text-sub: #9aa4b2; --text-mute: #6d7785;
@@ -58,10 +60,12 @@
     }
     body {
       background-color: var(--bg-app); color: var(--text-main);
-      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Segoe UI', Roboto, sans-serif;
+      font-family: var(--font-main);
+      font-variant-numeric: tabular-nums;
       -webkit-tap-highlight-color: transparent; overscroll-behavior-y: none;
       transition: background-color 0.2s ease, color 0.2s ease;
     }
+    button, input, select, textarea { font-family: inherit; }
     .bg-app { background-color: var(--bg-app); }
     .surface { background-color: var(--bg-surface); border: 1px solid var(--border); box-shadow: var(--shadow-card); }
     .surface-sub { background-color: var(--bg-sub); border: 1px solid var(--border); }
@@ -146,8 +150,9 @@
           </div>
         </button>
 
-        <div class="flex items-center gap-1.5 shrink-0">
+        <div class="flex items-center gap-1 shrink-0">
           <select id="seasonSelect" title="시즌 선택" class="h-8 px-2 rounded-xl surface-sub text-xs font-extrabold text-main border border-theme-strong focus:outline-none"></select>
+          <button id="fontToggleBtn" title="글꼴 변경" class="w-8 h-8 rounded-xl btn-icon flex items-center justify-center text-xs font-extrabold transition">가</button>
           <button id="themeToggleBtn" title="다크/라이트 테마" class="w-8 h-8 rounded-xl btn-icon flex items-center justify-center text-xs transition">☀️</button>
           <button id="quickSearchBtn" title="빠른 검색" class="w-8 h-8 rounded-xl btn-icon flex items-center justify-center text-xs transition">🔍</button>
           <label title="JSON 파일 불러오기" class="cursor-pointer w-8 h-8 rounded-xl btn-icon flex items-center justify-center text-xs transition">
@@ -243,7 +248,38 @@
   <script>
     const DB_NAME = 'ScoutPulseMobileDB', STORE_NAME = 'datasets';
     const LS_STARS = 'sp_starred_ids_v1', LS_NOTES = 'sp_player_notes_v1', LS_RECENT = 'sp_recent_ids_v1';
-    const LS_THEME = 'sp_theme_v1', LS_LINEUP_CURR = 'sp_lineup_curr_v1', LS_LINEUPS = 'sp_saved_lineups_v1';
+    const LS_THEME = 'sp_theme_v1', LS_FONT = 'sp_font_v1', LS_LINEUP_CURR = 'sp_lineup_curr_v1', LS_LINEUPS = 'sp_saved_lineups_v1';
+
+    const FONT_PRESETS = [
+      {
+        id: 'pretendard',
+        label: '프리텐다드',
+        css: 'https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css',
+        family: '"Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, sans-serif',
+        canvasFont: '"Pretendard Variable", Pretendard, sans-serif'
+      },
+      {
+        id: 'suit',
+        label: '수트 (SUIT)',
+        css: 'https://cdn.jsdelivr.net/gh/sun-typeface/SUIT@2/fonts/variable/woff2/SUIT-Variable.css',
+        family: '"SUIT Variable", -apple-system, BlinkMacSystemFont, sans-serif',
+        canvasFont: '"SUIT Variable", sans-serif'
+      },
+      {
+        id: 'wanted',
+        label: '원티드 산스',
+        css: 'https://cdn.jsdelivr.net/gh/wanteddev/wanted-sans@v1.0.1/packages/wanted-sans/fonts/webfonts/variable/split/WantedSansVariable.min.css',
+        family: '"Wanted Sans Variable", "Wanted Sans", -apple-system, BlinkMacSystemFont, sans-serif',
+        canvasFont: '"Wanted Sans Variable", sans-serif'
+      },
+      {
+        id: 'paperlogy',
+        label: '페이퍼로지',
+        css: 'https://cdn.jsdelivr.net/gh/fonts-archive/Paperlogy/Paperlogy.css',
+        family: '"Paperlogy", -apple-system, BlinkMacSystemFont, sans-serif',
+        canvasFont: '"Paperlogy", sans-serif'
+      }
+    ];
 
     const ALL_SEASONS_META = [
       { key: '2627', label: '26/27' }, { key: '2526', label: '25/26' }, { key: '2425', label: '24/25' },
@@ -464,13 +500,14 @@
     ];
 
     // 전역 상태
-    const dataCache = {}; // `${mode}_${sk}` -> payload
-    let activeMode = 'league'; // 'league' | 'uefa'
+    const dataCache = {};
+    let activeMode = 'league';
     let leagueHistoryIndex = null, uefaHistoryIndex = null;
     let leagueSeasons = ['2627','2526','2425','2324','2223','2122','2021','1920','1819','1718'];
     let uefaSeasons = ['2627','2526','2425','2324','2223','2122','2021','1920','1819','1718'];
     let currentSeason = '2627';
     let currentTheme = localStorage.getItem(LS_THEME) || 'dark';
+    let currentFont = localStorage.getItem(LS_FONT) || 'pretendard';
     let allPlayers = [], breakoutMap = {};
     let hasMetaFields = false, hasMarketValue = false;
 
@@ -513,6 +550,21 @@
       box.classList.remove('hidden'); box.classList.add('flex');
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => { box.classList.add('hidden'); box.classList.remove('flex'); }, 2300);
+    }
+    function applyFont(fontId, notify = false) {
+      const preset = FONT_PRESETS.find(f => f.id === fontId) || FONT_PRESETS[0];
+      currentFont = preset.id;
+      localStorage.setItem(LS_FONT, preset.id);
+      const linkId = `font-css-${preset.id}`;
+      if (!document.getElementById(linkId)) {
+        const lk = document.createElement('link');
+        lk.id = linkId; lk.rel = 'stylesheet'; lk.href = preset.css;
+        document.head.appendChild(lk);
+      }
+      document.documentElement.style.setProperty('--font-main', preset.family);
+      const btn = document.getElementById('fontToggleBtn');
+      if (btn) btn.title = `글꼴 변경 (현재: ${preset.label})`;
+      if (notify) showToast(`🔤 글꼴: ${preset.label}`);
     }
     function applyTheme(t, notify = false) {
       currentTheme = t === 'light' ? 'light' : 'dark';
@@ -667,7 +719,6 @@
         const prevPct = Number(prevRow[18] || 0), prevRt = Number(prevRow[7] || 0);
         const dPct = Number(((p.overall_percentile || 0) - prevPct).toFixed(1));
         const dRt = Number(((p.sofascore_rating || 0) - prevRt).toFixed(2));
-        // 같은 시즌 UCL+UEL 중복 시 가장 큰 상승폭 유지
         if (!breakoutMap[p.id]) breakoutMap[p.id] = { prevSk, prevPct, prevRt, dPct, dRt, prevTeam: prevRow[2], prevLg: prevRow[1] };
       }
     }
@@ -1653,13 +1704,14 @@
 
     function exportLineupPng(title, formation, slots) {
       const defs = FORMATIONS[formation], st = lineupSummaryStats(slots);
+      const ff = (FONT_PRESETS.find(f => f.id === currentFont) || FONT_PRESETS[0]).canvasFont;
       const c = document.createElement('canvas'); c.width = 900; c.height = 1220;
       const ctx = c.getContext('2d');
       ctx.fillStyle = '#0f161c'; ctx.fillRect(0, 0, 900, 1220);
       ctx.fillStyle = activeMode === 'uefa' ? '#60a5fa' : '#38b87c';
-      ctx.font = 'bold 26px sans-serif'; ctx.fillText(activeMode === 'uefa' ? 'SCOUTPULSE · UEFA' : 'SCOUTPULSE', 44, 56);
-      ctx.fillStyle = '#ffffff'; ctx.font = 'bold 34px sans-serif'; ctx.fillText(`${title || 'BEST XI'}  (${formation})`, 44, 102);
-      ctx.fillStyle = '#9aa4b2'; ctx.font = 'bold 20px sans-serif'; ctx.fillText(`평균 평점 ${st.avgRt}  ·  평균 나이 ${st.avgAge}  ·  총 가치 ${st.totMv}`, 44, 136);
+      ctx.font = `bold 26px ${ff}`; ctx.fillText(activeMode === 'uefa' ? 'SCOUTPULSE · UEFA' : 'SCOUTPULSE', 44, 56);
+      ctx.fillStyle = '#ffffff'; ctx.font = `bold 34px ${ff}`; ctx.fillText(`${title || 'BEST XI'}  (${formation})`, 44, 102);
+      ctx.fillStyle = '#9aa4b2'; ctx.font = `bold 20px ${ff}`; ctx.fillText(`평균 평점 ${st.avgRt}  ·  평균 나이 ${st.avgAge}  ·  총 가치 ${st.totMv}`, 44, 136);
 
       const px = 44, py = 164, pw = 812, ph = 1010;
       for (let i = 0; i < 10; i++) { ctx.fillStyle = i % 2 === 0 ? '#183d2c' : '#1d4834'; ctx.fillRect(px, py + (ph / 10) * i, pw, ph / 10 + 1); }
@@ -1677,14 +1729,14 @@
         ctx.fillStyle = s ? (s.isCustom ? '#2b3a66' : '#121922') : 'rgba(0,0,0,0.45)'; ctx.fill();
         ctx.lineWidth = 4; ctx.strokeStyle = s ? (s.isCustom ? '#93c5fd' : (activeMode === 'uefa' ? '#60a5fa' : '#38b87c')) : 'rgba(255,255,255,0.4)'; ctx.stroke();
         ctx.textAlign = 'center'; ctx.fillStyle = '#ffffff';
-        ctx.font = 'bold 21px sans-serif'; ctx.fillText(s?.rating ? Number(s.rating).toFixed(2) : d.role, cx, cy + 2);
-        ctx.font = 'bold 13px sans-serif'; ctx.fillStyle = '#9ce4c0'; ctx.fillText(s?.pos || d.role, cx, cy + 22);
+        ctx.font = `bold 21px ${ff}`; ctx.fillText(s?.rating ? Number(s.rating).toFixed(2) : d.role, cx, cy + 2);
+        ctx.font = `bold 13px ${ff}`; ctx.fillStyle = '#9ce4c0'; ctx.fillText(s?.pos || d.role, cx, cy + 22);
         const nm = s ? s.name : '빈 칸';
-        ctx.font = 'bold 18px sans-serif';
+        ctx.font = `bold 18px ${ff}`;
         const tw = Math.min(180, ctx.measureText(nm).width + 22);
         ctx.fillStyle = 'rgba(0,0,0,0.78)'; ctx.fillRect(cx - tw / 2, cy + 48, tw, 28);
         ctx.fillStyle = '#ffffff'; ctx.fillText(nm.slice(0, 15), cx, cy + 68);
-        if (s?.team) { ctx.font = '600 14px sans-serif'; ctx.fillStyle = '#d1fae5'; ctx.fillText(s.team.slice(0, 16), cx, cy + 92); }
+        if (s?.team) { ctx.font = `600 14px ${ff}`; ctx.fillStyle = '#d1fae5'; ctx.fillText(s.team.slice(0, 16), cx, cy + 92); }
       });
 
       const a = document.createElement('a');
@@ -1804,7 +1856,7 @@
       }
     }
 
-    // ===================== 선수 상세 모달 (리그 + 유럽대항전 교차 연동) =====================
+    // ===================== 선수 상세 모달 =====================
     function openDetailModal(p, sub = 'overview', scope = null) {
       detailPlayer = p; detailSubTab = sub;
       detailTrendScope = scope || activeMode;
@@ -1867,7 +1919,6 @@
       const totHist = lgRows.length + ueRows.length;
       const br = breakoutMap[p.id];
 
-      // 반대편 모드의 같은 시즌 요약 배너
       const otherMode = activeMode === 'uefa' ? 'league' : 'uefa';
       const otherPool = otherMode === 'uefa' ? ueRows : lgRows;
       const otherCurr = otherPool.filter(r => r[0] === currentSeason).sort((a,b) => (b[6]||0) - (a[6]||0))[0];
@@ -2007,7 +2058,6 @@
         content.querySelector('#stTot').onclick = () => { statMode = 'total'; renderDetailModal(); };
         content.querySelector('#stP90').onclick = () => { statMode = 'p90'; renderDetailModal(); };
       } else {
-        // 시즌 추이 탭 (리그 ↔ 유럽대항전 전환 지원)
         const histRows = detailTrendScope === 'uefa' ? ueRows : lgRows;
         const isGk = p.position_group === 'GK';
         const metrics = isGk
@@ -2126,7 +2176,7 @@
       }
     }
 
-    // 파일 수동 업로드 (리그 + 유럽대항전 모두 자동 판별)
+    // 파일 수동 업로드
     async function handleFiles(fileList) {
       let lastLoaded = null, loadedHist = false;
       for (const file of Array.from(fileList || [])) {
@@ -2171,6 +2221,11 @@
     document.getElementById('logoHomeBtn').onclick = () => switchTab('home');
     document.getElementById('modeLeagueBtn').onclick = () => switchMode('league');
     document.getElementById('modeUefaBtn').onclick = () => switchMode('uefa');
+    document.getElementById('fontToggleBtn').onclick = () => {
+      const idx = FONT_PRESETS.findIndex(f => f.id === currentFont);
+      const next = FONT_PRESETS[(idx + 1) % FONT_PRESETS.length];
+      applyFont(next.id, true);
+    };
     document.getElementById('themeToggleBtn').onclick = () => applyTheme(currentTheme === 'light' ? 'dark' : 'light', true);
     document.getElementById('quickSearchBtn').onclick = () => { switchTab('explore'); setTimeout(() => document.getElementById('expSearch')?.focus(), 80); };
     document.getElementById('seasonSelect').onchange = e => loadDataset(activeMode, e.target.value);
@@ -2193,6 +2248,7 @@
     window.addEventListener('drop', e => { e.preventDefault(); document.getElementById('dropOverlay').classList.add('hidden'); document.getElementById('dropOverlay').classList.remove('flex'); handleFiles(e.dataTransfer.files); });
 
     (async () => {
+      applyFont(currentFont, false);
       applyTheme(currentTheme, false);
       updateModeUI();
       await Promise.all([loadHistoryIndex('league'), loadHistoryIndex('uefa')]);
